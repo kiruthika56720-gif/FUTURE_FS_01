@@ -1,0 +1,3692 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+  <meta name="description" content="KIRUTHIKA V — Software Developer Portfolio. A Netflix & Disney+ Hotstar inspired streaming experience showcasing projects, skills, story, and achievements." />
+  <title>KIRUTHIKA V | Software Developer — Streaming Portfolio</title>
+
+  <!-- Google Fonts: Poppins (Headings) & Inter (Body) -->
+  <link rel="preconnect" href="https://fonts.googleapis.com" />
+  <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin />
+  <link href="https://fonts.googleapis.com/css2?family=Inter:wght@300;400;500;600;700&family=Poppins:wght@500;600;700;800;900&display=swap" rel="stylesheet" />
+
+  <style>
+    /* ==========================================================================
+       1. DESIGN TOKENS & COLOR PALETTE (Netflix x Disney+ Hotstar)
+       ========================================================================== */
+    :root {
+      --bg-primary: #080B14;
+      --bg-secondary: #111827;
+      --bg-card: #182235;
+      --bg-card-hover: #1F2C44;
+      --accent-red: #E50914;
+      --accent-blue: #3977FF;
+      --accent-violet: #7138FF;
+      --gradient-highlight: linear-gradient(135deg, #E50914 0%, #7138FF 100%);
+      --gradient-hotstar: linear-gradient(135deg, #3977FF 0%, #7138FF 100%);
+      --gradient-surface: linear-gradient(180deg, rgba(24, 34, 53, 0.9) 0%, rgba(8, 11, 20, 0.98) 100%);
+      --text-primary: #FFFFFF;
+      --text-secondary: #A7ADBA;
+      --border-subtle: rgba(255, 255, 255, 0.08);
+      --border-glow: rgba(113, 56, 255, 0.55);
+      --glass-bg: rgba(8, 11, 20, 0.68);
+      --glass-bg-scrolled: rgba(8, 11, 20, 0.94);
+
+      --sidebar-width: 72px;
+      --sidebar-expanded: 220px;
+      --navbar-height: 68px;
+      --radius-sm: 8px;
+      --radius-md: 12px;
+      --radius-lg: 18px;
+      --transition-fast: 0.22s cubic-bezier(0.22, 1, 0.36, 1);
+      --transition-smooth: 0.38s cubic-bezier(0.22, 1, 0.36, 1);
+    }
+
+    /* ==========================================================================
+       2. RESET & BASE STYLES
+       ========================================================================== */
+    *, *::before, *::after {
+      box-sizing: border-box;
+      margin: 0;
+      padding: 0;
+    }
+
+    html {
+      scroll-behavior: smooth;
+      background-color: var(--bg-primary);
+      color: var(--text-primary);
+      font-family: 'Inter', -apple-system, BlinkMacSystemFont, 'Segoe UI', Roboto, sans-serif;
+      overflow-x: hidden;
+    }
+
+    body {
+      background-color: var(--bg-primary);
+      color: var(--text-primary);
+      line-height: 1.6;
+      overflow-x: hidden;
+      min-height: 100vh;
+      -webkit-font-smoothing: antialiased;
+    }
+
+    h1, h2, h3, h4, h5, h6 {
+      font-family: 'Poppins', -apple-system, BlinkMacSystemFont, 'Segoe UI', sans-serif;
+      letter-spacing: -0.02em;
+      line-height: 1.18;
+    }
+
+    a {
+      color: inherit;
+      text-decoration: none;
+    }
+
+    button {
+      font-family: inherit;
+      cursor: pointer;
+      border: none;
+      background: none;
+      color: inherit;
+    }
+
+    img {
+      display: block;
+      max-width: 100%;
+    }
+
+    /* Accessible Focus States */
+    :focus-visible {
+      outline: 2px solid var(--accent-blue);
+      outline-offset: 3px;
+    }
+
+    /* Custom Scrollbar */
+    ::-webkit-scrollbar {
+      width: 8px;
+      height: 8px;
+    }
+    ::-webkit-scrollbar-track {
+      background: var(--bg-primary);
+    }
+    ::-webkit-scrollbar-thumb {
+      background: #25324B;
+      border-radius: 999px;
+    }
+    ::-webkit-scrollbar-thumb:hover {
+      background: var(--accent-blue);
+    }
+
+    .sr-only {
+      position: absolute;
+      width: 1px;
+      height: 1px;
+      padding: 0;
+      margin: -1px;
+      overflow: hidden;
+      clip: rect(0, 0, 0, 0);
+      white-space: nowrap;
+      border: 0;
+    }
+
+    /* ==========================================================================
+       3. INTRO SPLASH SCREEN
+       ========================================================================== */
+    .splash-screen {
+      position: fixed;
+      inset: 0;
+      z-index: 9999;
+      background: radial-gradient(circle at center, #131B2E 0%, #080B14 70%);
+      display: flex;
+      flex-direction: column;
+      align-items: center;
+      justify-content: center;
+      text-align: center;
+      transition: opacity 0.65s ease, transform 0.65s ease, visibility 0.65s ease;
+    }
+
+    .splash-screen.is-hidden {
+      opacity: 0;
+      transform: scale(1.08);
+      visibility: hidden;
+      pointer-events: none;
+    }
+
+    .splash-logo-wrap {
+      position: relative;
+      width: 116px;
+      height: 116px;
+      display: grid;
+      place-items: center;
+      margin-bottom: 24px;
+    }
+
+    .splash-glow {
+      position: absolute;
+      inset: -14px;
+      border-radius: 50%;
+      background: var(--gradient-highlight);
+      filter: blur(26px);
+      opacity: 0.75;
+      animation: splashPulse 1.8s ease-in-out infinite alternate;
+    }
+
+    .splash-ring {
+      position: absolute;
+      inset: 0;
+      border-radius: 28px;
+      padding: 2px;
+      background: var(--gradient-highlight);
+      -webkit-mask: linear-gradient(#fff 0 0) content-box, linear-gradient(#fff 0 0);
+      -webkit-mask-composite: xor;
+      mask-composite: exclude;
+      animation: splashZoomIn 0.7s cubic-bezier(0.22, 1, 0.36, 1) forwards;
+    }
+
+    .splash-initials {
+      position: relative;
+      font-family: 'Poppins', sans-serif;
+      font-size: 2.75rem;
+      font-weight: 900;
+      background: linear-gradient(135deg, #FFFFFF 20%, #3977FF 60%, #E50914 100%);
+      -webkit-background-clip: text;
+      -webkit-text-fill-color: transparent;
+      animation: splashZoomIn 0.7s cubic-bezier(0.22, 1, 0.36, 1) forwards;
+    }
+
+    .splash-name {
+      font-family: 'Poppins', sans-serif;
+      font-size: clamp(1.5rem, 3.5vw, 2.35rem);
+      font-weight: 800;
+      letter-spacing: 0.22em;
+      text-transform: uppercase;
+      opacity: 0;
+      transform: translateY(12px);
+      animation: splashReveal 0.65s ease 0.35s forwards;
+    }
+
+    .splash-subtitle {
+      margin-top: 8px;
+      font-size: 0.88rem;
+      font-weight: 600;
+      letter-spacing: 0.34em;
+      color: var(--text-secondary);
+      text-transform: uppercase;
+      opacity: 0;
+      transform: translateY(10px);
+      animation: splashReveal 0.65s ease 0.6s forwards;
+    }
+
+    .splash-skip {
+      position: absolute;
+      bottom: 32px;
+      padding: 8px 18px;
+      border-radius: 999px;
+      background: rgba(255, 255, 255, 0.08);
+      border: 1px solid rgba(255, 255, 255, 0.14);
+      color: var(--text-secondary);
+      font-size: 0.8rem;
+      letter-spacing: 0.06em;
+      transition: var(--transition-fast);
+    }
+
+    .splash-skip:hover {
+      background: rgba(255, 255, 255, 0.16);
+      color: var(--text-primary);
+    }
+
+    @keyframes splashPulse {
+      from { transform: scale(0.92); opacity: 0.55; }
+      to { transform: scale(1.12); opacity: 0.9; }
+    }
+
+    @keyframes splashZoomIn {
+      from { opacity: 0; transform: scale(0.65); }
+      to { opacity: 1; transform: scale(1); }
+    }
+
+    @keyframes splashReveal {
+      to { opacity: 1; transform: translateY(0); }
+    }
+
+    /* ==========================================================================
+       4. NAVIGATION SYSTEM (Top Glass Navbar + Left Expandable Sidebar + Mobile)
+       ========================================================================== */
+    .top-navbar {
+      position: fixed;
+      top: 0;
+      left: 0;
+      right: 0;
+      height: var(--navbar-height);
+      z-index: 900;
+      display: flex;
+      align-items: center;
+      justify-content: space-between;
+      padding: 0 28px 0 calc(var(--sidebar-width) + 28px);
+      background: linear-gradient(180deg, rgba(8, 11, 20, 0.85) 0%, rgba(8, 11, 20, 0.25) 100%);
+      backdrop-filter: blur(14px);
+      -webkit-backdrop-filter: blur(14px);
+      border-bottom: 1px solid rgba(255, 255, 255, 0.04);
+      transition: background var(--transition-smooth), border-color var(--transition-smooth), box-shadow var(--transition-smooth);
+    }
+
+    .top-navbar.scrolled {
+      background: var(--glass-bg-scrolled);
+      border-bottom-color: var(--border-subtle);
+      box-shadow: 0 10px 30px rgba(0, 0, 0, 0.45);
+    }
+
+    .navbar-brand {
+      display: flex;
+      align-items: center;
+      gap: 12px;
+    }
+
+    .brand-badge {
+      width: 38px;
+      height: 38px;
+      border-radius: 10px;
+      background: var(--gradient-highlight);
+      display: grid;
+      place-items: center;
+      font-family: 'Poppins', sans-serif;
+      font-weight: 800;
+      font-size: 0.95rem;
+      letter-spacing: 0.04em;
+      box-shadow: 0 4px 16px rgba(229, 9, 20, 0.35);
+    }
+
+    .brand-wordmark {
+      font-family: 'Poppins', sans-serif;
+      font-weight: 700;
+      font-size: 0.98rem;
+      letter-spacing: 0.1em;
+      color: var(--text-primary);
+    }
+
+    .brand-wordmark span {
+      color: var(--accent-blue);
+      font-weight: 600;
+      font-size: 0.72rem;
+      letter-spacing: 0.16em;
+      display: block;
+      margin-top: -2px;
+    }
+
+    .navbar-actions {
+      display: flex;
+      align-items: center;
+      gap: 12px;
+    }
+
+    .nav-icon-btn {
+      position: relative;
+      width: 40px;
+      height: 40px;
+      border-radius: 50%;
+      display: grid;
+      place-items: center;
+      background: rgba(255, 255, 255, 0.06);
+      border: 1px solid rgba(255, 255, 255, 0.08);
+      color: var(--text-primary);
+      transition: var(--transition-fast);
+    }
+
+    .nav-icon-btn:hover {
+      background: rgba(57, 119, 255, 0.22);
+      border-color: rgba(57, 119, 255, 0.5);
+      transform: translateY(-1px);
+    }
+
+    .watchlist-count {
+      position: absolute;
+      top: -4px;
+      right: -4px;
+      min-width: 18px;
+      height: 18px;
+      padding: 0 5px;
+      border-radius: 999px;
+      background: var(--accent-red);
+      color: #fff;
+      font-size: 0.68rem;
+      font-weight: 700;
+      display: grid;
+      place-items: center;
+      box-shadow: 0 2px 8px rgba(229, 9, 20, 0.6);
+    }
+
+    .profile-pill {
+      display: flex;
+      align-items: center;
+      gap: 8px;
+      padding: 4px 12px 4px 4px;
+      border-radius: 999px;
+      background: rgba(255, 255, 255, 0.07);
+      border: 1px solid rgba(255, 255, 255, 0.1);
+      transition: var(--transition-fast);
+    }
+
+    .profile-pill:hover {
+      background: rgba(255, 255, 255, 0.13);
+      border-color: rgba(113, 56, 255, 0.5);
+    }
+
+    .profile-avatar {
+      width: 32px;
+      height: 32px;
+      border-radius: 50%;
+      background: var(--gradient-hotstar);
+      display: grid;
+      place-items: center;
+      font-family: 'Poppins', sans-serif;
+      font-weight: 700;
+      font-size: 0.78rem;
+    }
+
+    .profile-label {
+      font-size: 0.8rem;
+      font-weight: 600;
+      color: var(--text-primary);
+    }
+
+    /* Desktop Left Expandable Sidebar (Hotstar-inspired) */
+    .sidebar {
+      position: fixed;
+      top: 0;
+      left: 0;
+      bottom: 0;
+      width: var(--sidebar-width);
+      z-index: 950;
+      background: linear-gradient(180deg, rgba(8, 11, 20, 0.96) 0%, rgba(17, 24, 39, 0.92) 100%);
+      backdrop-filter: blur(18px);
+      -webkit-backdrop-filter: blur(18px);
+      border-right: 1px solid var(--border-subtle);
+      display: flex;
+      flex-direction: column;
+      align-items: flex-start;
+      padding: 16px 12px;
+      transition: width var(--transition-smooth), box-shadow var(--transition-smooth);
+      overflow: hidden;
+    }
+
+    .sidebar:hover,
+    .sidebar:focus-within {
+      width: var(--sidebar-expanded);
+      box-shadow: 16px 0 48px rgba(0, 0, 0, 0.65);
+    }
+
+    .sidebar-logo {
+      display: flex;
+      align-items: center;
+      gap: 14px;
+      width: 100%;
+      padding: 4px 5px 22px;
+      margin-bottom: 10px;
+      border-bottom: 1px solid var(--border-subtle);
+    }
+
+    .sidebar-logo-icon {
+      flex-shrink: 0;
+      width: 38px;
+      height: 38px;
+      border-radius: 10px;
+      background: var(--gradient-highlight);
+      display: grid;
+      place-items: center;
+      font-family: 'Poppins', sans-serif;
+      font-weight: 900;
+      font-size: 0.95rem;
+    }
+
+    .sidebar-logo-text {
+      white-space: nowrap;
+      font-family: 'Poppins', sans-serif;
+      font-weight: 700;
+      font-size: 0.92rem;
+      opacity: 0;
+      transform: translateX(-8px);
+      transition: opacity 0.25s ease, transform 0.25s ease;
+    }
+
+    .sidebar:hover .sidebar-logo-text,
+    .sidebar:focus-within .sidebar-logo-text {
+      opacity: 1;
+      transform: translateX(0);
+    }
+
+    .sidebar-nav {
+      display: flex;
+      flex-direction: column;
+      gap: 6px;
+      width: 100%;
+      flex: 1;
+    }
+
+    .sidebar-link {
+      display: flex;
+      align-items: center;
+      gap: 16px;
+      width: 100%;
+      padding: 12px 13px;
+      border-radius: 12px;
+      color: var(--text-secondary);
+      font-size: 0.9rem;
+      font-weight: 500;
+      white-space: nowrap;
+      transition: var(--transition-fast);
+      position: relative;
+    }
+
+    .sidebar-link svg {
+      flex-shrink: 0;
+      width: 22px;
+      height: 22px;
+      transition: transform var(--transition-fast), color var(--transition-fast);
+    }
+
+    .sidebar-link span {
+      opacity: 0;
+      transform: translateX(-6px);
+      transition: opacity 0.22s ease, transform 0.22s ease;
+    }
+
+    .sidebar:hover .sidebar-link span,
+    .sidebar:focus-within .sidebar-link span {
+      opacity: 1;
+      transform: translateX(0);
+    }
+
+    .sidebar-link:hover {
+      color: var(--text-primary);
+      background: rgba(255, 255, 255, 0.06);
+    }
+
+    .sidebar-link.active {
+      color: var(--text-primary);
+      background: linear-gradient(90deg, rgba(57, 119, 255, 0.22) 0%, rgba(113, 56, 255, 0.12) 100%);
+    }
+
+    .sidebar-link.active::before {
+      content: '';
+      position: absolute;
+      left: 0;
+      top: 22%;
+      bottom: 22%;
+      width: 3px;
+      border-radius: 0 4px 4px 0;
+      background: var(--gradient-highlight);
+    }
+
+    .sidebar-link.active svg {
+      color: var(--accent-blue);
+      transform: scale(1.06);
+    }
+
+    /* Mobile Fixed Bottom Navigation Bar */
+    .mobile-bottom-nav {
+      display: none;
+      position: fixed;
+      bottom: 0;
+      left: 0;
+      right: 0;
+      z-index: 950;
+      background: rgba(8, 11, 20, 0.94);
+      backdrop-filter: blur(18px);
+      -webkit-backdrop-filter: blur(18px);
+      border-top: 1px solid var(--border-subtle);
+      padding: 6px 4px calc(6px + env(safe-area-inset-bottom));
+      justify-content: space-around;
+      align-items: center;
+    }
+
+    .mobile-nav-link {
+      display: flex;
+      flex-direction: column;
+      align-items: center;
+      gap: 3px;
+      padding: 6px 8px;
+      color: var(--text-secondary);
+      font-size: 0.65rem;
+      font-weight: 500;
+      border-radius: 10px;
+      transition: var(--transition-fast);
+    }
+
+    .mobile-nav-link svg {
+      width: 20px;
+      height: 20px;
+    }
+
+    .mobile-nav-link.active {
+      color: var(--text-primary);
+    }
+
+    .mobile-nav-link.active svg {
+      color: var(--accent-blue);
+    }
+
+    /* ==========================================================================
+       5. MAIN LAYOUT CONTAINER & AMBIENT EFFECTS
+       ========================================================================== */
+    .app-main {
+      margin-left: var(--sidebar-width);
+      position: relative;
+      z-index: 1;
+    }
+
+    .section-container {
+      padding: 56px 42px;
+      max-width: 1520px;
+      margin: 0 auto;
+    }
+
+    .section-header {
+      display: flex;
+      align-items: flex-end;
+      justify-content: space-between;
+      gap: 16px;
+      margin-bottom: 24px;
+      flex-wrap: wrap;
+    }
+
+    .section-eyebrow {
+      display: inline-flex;
+      align-items: center;
+      gap: 8px;
+      font-size: 0.76rem;
+      font-weight: 700;
+      letter-spacing: 0.18em;
+      text-transform: uppercase;
+      color: var(--accent-blue);
+      margin-bottom: 6px;
+    }
+
+    .section-eyebrow::before {
+      content: '';
+      width: 18px;
+      height: 2px;
+      background: var(--gradient-highlight);
+      border-radius: 2px;
+    }
+
+    .section-title {
+      font-size: clamp(1.5rem, 2.8vw, 2.2rem);
+      font-weight: 800;
+      color: var(--text-primary);
+    }
+
+    .section-subtitle {
+      color: var(--text-secondary);
+      font-size: 0.95rem;
+      margin-top: 4px;
+      max-width: 640px;
+    }
+
+    /* Scroll Reveal Animation */
+    .reveal {
+      opacity: 0;
+      transform: translateY(24px);
+      transition: opacity 0.6s ease, transform 0.6s cubic-bezier(0.22, 1, 0.36, 1);
+    }
+
+    .reveal.is-visible {
+      opacity: 1;
+      transform: translateY(0);
+    }
+
+    /* ==========================================================================
+       6. CINEMATIC HERO BILLBOARD
+       ========================================================================== */
+    .hero {
+      position: relative;
+      min-height: 92vh;
+      display: flex;
+      align-items: flex-end;
+      padding: calc(var(--navbar-height) + 40px) 42px 72px;
+      overflow: hidden;
+    }
+
+    .hero-backdrop {
+      position: absolute;
+      inset: 0;
+      z-index: -2;
+    }
+
+    .hero-bg-image {
+      width: 100%;
+      height: 100%;
+      object-fit: cover;
+      object-position: center;
+      filter: brightness(0.45) saturate(1.15);
+      transform: scale(1.04);
+      animation: heroSlowPan 22s ease-in-out infinite alternate;
+    }
+
+    @keyframes heroSlowPan {
+      from { transform: scale(1.03) translate(0, 0); }
+      to { transform: scale(1.09) translate(-1%, -1%); }
+    }
+
+    .hero-overlay {
+      position: absolute;
+      inset: 0;
+      background:
+        linear-gradient(90deg, rgba(8, 11, 20, 0.97) 0%, rgba(8, 11, 20, 0.78) 48%, rgba(8, 11, 20, 0.35) 100%),
+        linear-gradient(180deg, rgba(8, 11, 20, 0.3) 0%, rgba(8, 11, 20, 0.25) 55%, #080B14 100%);
+    }
+
+    /* Floating Ambient Light Effects */
+    .hero-orb {
+      position: absolute;
+      border-radius: 50%;
+      filter: blur(90px);
+      pointer-events: none;
+      z-index: -1;
+      opacity: 0.45;
+    }
+
+    .hero-orb--red {
+      width: 380px;
+      height: 380px;
+      background: rgba(229, 9, 20, 0.35);
+      top: 12%;
+      right: 18%;
+      animation: floatOrb 11s ease-in-out infinite alternate;
+    }
+
+    .hero-orb--blue {
+      width: 440px;
+      height: 440px;
+      background: rgba(57, 119, 255, 0.32);
+      bottom: 8%;
+      left: 22%;
+      animation: floatOrb 14s ease-in-out infinite alternate-reverse;
+    }
+
+    @keyframes floatOrb {
+      from { transform: translate(0, 0) scale(1); }
+      to { transform: translate(28px, -24px) scale(1.12); }
+    }
+
+    .hero-content {
+      max-width: 760px;
+      position: relative;
+      z-index: 2;
+    }
+
+    .hero-greeting-pill {
+      display: inline-flex;
+      align-items: center;
+      gap: 10px;
+      padding: 6px 14px;
+      border-radius: 999px;
+      background: rgba(255, 255, 255, 0.08);
+      backdrop-filter: blur(10px);
+      border: 1px solid rgba(255, 255, 255, 0.14);
+      font-size: 0.82rem;
+      font-weight: 600;
+      letter-spacing: 0.12em;
+      text-transform: uppercase;
+      margin-bottom: 18px;
+    }
+
+    .hero-live-dot {
+      width: 8px;
+      height: 8px;
+      border-radius: 50%;
+      background: var(--accent-red);
+      box-shadow: 0 0 10px var(--accent-red);
+      animation: pulseDot 1.6s infinite;
+    }
+
+    @keyframes pulseDot {
+      0%, 100% { opacity: 1; transform: scale(1); }
+      50% { opacity: 0.5; transform: scale(1.35); }
+    }
+
+    .hero-title {
+      font-size: clamp(2.6rem, 6.2vw, 4.9rem);
+      font-weight: 900;
+      line-height: 1.03;
+      letter-spacing: -0.03em;
+      margin-bottom: 10px;
+      background: linear-gradient(180deg, #FFFFFF 45%, #CBD5E1 100%);
+      -webkit-background-clip: text;
+      -webkit-text-fill-color: transparent;
+    }
+
+    .hero-role {
+      display: inline-block;
+      font-family: 'Poppins', sans-serif;
+      font-size: clamp(1rem, 2vw, 1.3rem);
+      font-weight: 700;
+      letter-spacing: 0.24em;
+      text-transform: uppercase;
+      background: var(--gradient-highlight);
+      -webkit-background-clip: text;
+      -webkit-text-fill-color: transparent;
+      margin-bottom: 16px;
+    }
+
+    .hero-genres {
+      display: flex;
+      flex-wrap: wrap;
+      align-items: center;
+      gap: 10px;
+      font-size: 0.78rem;
+      font-weight: 600;
+      letter-spacing: 0.12em;
+      color: var(--text-secondary);
+      margin-bottom: 18px;
+    }
+
+    .hero-genre-dot {
+      color: var(--accent-blue);
+    }
+
+    .hero-tagline {
+      font-size: clamp(1.02rem, 1.7vw, 1.22rem);
+      color: #E2E8F0;
+      max-width: 600px;
+      margin-bottom: 10px;
+    }
+
+    .hero-welcome-sub {
+      font-size: 0.92rem;
+      color: var(--text-secondary);
+      margin-bottom: 28px;
+    }
+
+    .hero-actions {
+      display: flex;
+      flex-wrap: wrap;
+      gap: 14px;
+    }
+
+    .btn {
+      display: inline-flex;
+      align-items: center;
+      justify-content: center;
+      gap: 10px;
+      padding: 13px 26px;
+      border-radius: 10px;
+      font-weight: 600;
+      font-size: 0.95rem;
+      transition: var(--transition-fast);
+      white-space: nowrap;
+    }
+
+    .btn-primary {
+      background: #FFFFFF;
+      color: #080B14;
+      box-shadow: 0 8px 24px rgba(255, 255, 255, 0.16);
+    }
+
+    .btn-primary:hover {
+      background: #E2E8F0;
+      transform: translateY(-2px);
+    }
+
+    .btn-gradient {
+      background: var(--gradient-highlight);
+      color: #FFFFFF;
+      box-shadow: 0 8px 26px rgba(229, 9, 20, 0.3);
+    }
+
+    .btn-gradient:hover {
+      filter: brightness(1.1);
+      transform: translateY(-2px);
+    }
+
+    .btn-glass {
+      background: rgba(255, 255, 255, 0.1);
+      backdrop-filter: blur(12px);
+      border: 1px solid rgba(255, 255, 255, 0.16);
+      color: var(--text-primary);
+    }
+
+    .btn-glass:hover {
+      background: rgba(255, 255, 255, 0.18);
+      border-color: rgba(57, 119, 255, 0.55);
+      transform: translateY(-2px);
+    }
+
+    .btn-glass.is-saved {
+      background: rgba(57, 119, 255, 0.24);
+      border-color: var(--accent-blue);
+      color: #FFFFFF;
+    }
+
+    /* ==========================================================================
+       7. CATEGORY FILTER CHIPS
+       ========================================================================== */
+    .filter-bar-wrap {
+      padding: 12px 42px 8px;
+      max-width: 1520px;
+      margin: -26px auto 0;
+      position: relative;
+      z-index: 10;
+    }
+
+    .filter-chips {
+      display: flex;
+      gap: 10px;
+      overflow-x: auto;
+      padding: 8px 2px 14px;
+      scrollbar-width: none;
+    }
+
+    .filter-chips::-webkit-scrollbar {
+      display: none;
+    }
+
+    .filter-chip {
+      flex-shrink: 0;
+      padding: 9px 20px;
+      border-radius: 999px;
+      background: rgba(24, 34, 53, 0.85);
+      border: 1px solid var(--border-subtle);
+      color: var(--text-secondary);
+      font-size: 0.86rem;
+      font-weight: 600;
+      transition: var(--transition-fast);
+    }
+
+    .filter-chip:hover {
+      color: var(--text-primary);
+      border-color: rgba(57, 119, 255, 0.45);
+      background: var(--bg-card-hover);
+    }
+
+    .filter-chip.active {
+      background: var(--gradient-highlight);
+      color: #FFFFFF;
+      border-color: transparent;
+      box-shadow: 0 6px 20px rgba(113, 56, 255, 0.35);
+    }
+
+    /* ==========================================================================
+       8. STREAMING CAROUSELS & INTERACTIVE PROJECT CARDS
+       ========================================================================== */
+    .projects-section {
+      padding: 20px 0 40px;
+    }
+
+    .carousel-row {
+      padding: 20px 42px;
+      max-width: 1520px;
+      margin: 0 auto;
+    }
+
+    .carousel-row.is-empty {
+      display: none;
+    }
+
+    .row-header {
+      display: flex;
+      align-items: flex-end;
+      justify-content: space-between;
+      gap: 16px;
+      margin-bottom: 16px;
+    }
+
+    .row-title {
+      font-size: clamp(1.15rem, 2vw, 1.48rem);
+      font-weight: 700;
+      display: flex;
+      align-items: center;
+      gap: 10px;
+    }
+
+    .row-badge {
+      font-size: 0.68rem;
+      font-weight: 700;
+      text-transform: uppercase;
+      letter-spacing: 0.1em;
+      padding: 3px 9px;
+      border-radius: 6px;
+      background: rgba(57, 119, 255, 0.18);
+      color: var(--accent-blue);
+      border: 1px solid rgba(57, 119, 255, 0.35);
+    }
+
+    .row-desc {
+      font-size: 0.88rem;
+      color: var(--text-secondary);
+      margin-top: 2px;
+    }
+
+    .row-controls {
+      display: flex;
+      gap: 8px;
+    }
+
+    .carousel-arrow {
+      width: 36px;
+      height: 36px;
+      border-radius: 50%;
+      background: rgba(24, 34, 53, 0.9);
+      border: 1px solid var(--border-subtle);
+      display: grid;
+      place-items: center;
+      color: var(--text-primary);
+      transition: var(--transition-fast);
+    }
+
+    .carousel-arrow:hover {
+      background: var(--accent-blue);
+      border-color: var(--accent-blue);
+    }
+
+    .carousel-track {
+      display: flex;
+      gap: 18px;
+      overflow-x: auto;
+      scroll-behavior: smooth;
+      scroll-snap-type: x proximity;
+      padding: 12px 4px 20px;
+      scrollbar-width: none;
+    }
+
+    .carousel-track::-webkit-scrollbar {
+      display: none;
+    }
+
+    /* Project Card */
+    .project-card {
+      position: relative;
+      flex: 0 0 300px;
+      border-radius: var(--radius-md);
+      background: var(--bg-card);
+      border: 1px solid var(--border-subtle);
+      overflow: hidden;
+      scroll-snap-align: start;
+      transition: transform var(--transition-smooth), box-shadow var(--transition-smooth), border-color var(--transition-smooth);
+      cursor: pointer;
+      display: flex;
+      flex-direction: column;
+    }
+
+    .project-card.has-rank {
+      flex: 0 0 330px;
+      padding-left: 38px;
+      background: transparent;
+      border: none;
+      overflow: visible;
+    }
+
+    .project-card.has-rank .project-card-inner {
+      border-radius: var(--radius-md);
+      background: var(--bg-card);
+      border: 1px solid var(--border-subtle);
+      overflow: hidden;
+      height: 100%;
+      display: flex;
+      flex-direction: column;
+      transition: transform var(--transition-smooth), box-shadow var(--transition-smooth), border-color var(--transition-smooth);
+    }
+
+    .rank-number-overlay {
+      position: absolute;
+      left: -4px;
+      bottom: 8px;
+      font-family: 'Poppins', sans-serif;
+      font-size: 6.4rem;
+      font-weight: 900;
+      line-height: 0.85;
+      color: var(--bg-primary);
+      -webkit-text-stroke: 2.5px rgba(255, 255, 255, 0.35);
+      z-index: 0;
+      pointer-events: none;
+      user-select: none;
+      transition: -webkit-text-stroke-color var(--transition-fast);
+    }
+
+    .project-card.has-rank:hover .rank-number-overlay {
+      -webkit-text-stroke-color: var(--accent-blue);
+    }
+
+    .project-card:not(.has-rank):hover,
+    .project-card.has-rank:hover .project-card-inner {
+      transform: translateY(-6px) scale(1.03);
+      border-color: var(--border-glow);
+      box-shadow: 0 18px 40px rgba(0, 0, 0, 0.65), 0 0 24px rgba(113, 56, 255, 0.25);
+      z-index: 5;
+    }
+
+    .card-thumb-wrap {
+      position: relative;
+      aspect-ratio: 16 / 9;
+      overflow: hidden;
+      background: #0F172A;
+    }
+
+    .card-thumb {
+      width: 100%;
+      height: 100%;
+      object-fit: cover;
+      transition: transform 0.55s ease;
+    }
+
+    .project-card:hover .card-thumb {
+      transform: scale(1.08);
+    }
+
+    .card-thumb-gradient {
+      position: absolute;
+      inset: 0;
+      background: linear-gradient(180deg, rgba(8, 11, 20, 0.1) 0%, rgba(8, 11, 20, 0.88) 100%);
+    }
+
+    .card-badges {
+      position: absolute;
+      top: 10px;
+      left: 10px;
+      right: 10px;
+      display: flex;
+      justify-content: space-between;
+      align-items: center;
+      gap: 6px;
+      z-index: 2;
+    }
+
+    .badge-featured {
+      padding: 3px 9px;
+      border-radius: 6px;
+      background: var(--accent-red);
+      color: #fff;
+      font-size: 0.68rem;
+      font-weight: 700;
+      letter-spacing: 0.08em;
+      text-transform: uppercase;
+      box-shadow: 0 2px 10px rgba(229, 9, 20, 0.5);
+    }
+
+    .badge-category {
+      padding: 3px 9px;
+      border-radius: 6px;
+      background: rgba(8, 11, 20, 0.78);
+      backdrop-filter: blur(8px);
+      border: 1px solid rgba(255, 255, 255, 0.12);
+      color: #E2E8F0;
+      font-size: 0.68rem;
+      font-weight: 600;
+    }
+
+    .card-body {
+      padding: 15px 16px 16px;
+      display: flex;
+      flex-direction: column;
+      flex: 1;
+      position: relative;
+      z-index: 2;
+    }
+
+    .card-title {
+      font-size: 1.03rem;
+      font-weight: 700;
+      margin-bottom: 6px;
+      color: var(--text-primary);
+    }
+
+    .card-desc {
+      font-size: 0.83rem;
+      color: var(--text-secondary);
+      line-height: 1.5;
+      display: -webkit-box;
+      -webkit-line-clamp: 2;
+      -webkit-box-orient: vertical;
+      overflow: hidden;
+      margin-bottom: 12px;
+    }
+
+    .card-tags {
+      display: flex;
+      flex-wrap: wrap;
+      gap: 6px;
+      margin-bottom: 14px;
+    }
+
+    .tech-tag {
+      font-size: 0.7rem;
+      font-weight: 600;
+      padding: 3px 8px;
+      border-radius: 5px;
+      background: rgba(57, 119, 255, 0.14);
+      color: #93C5FD;
+      border: 1px solid rgba(57, 119, 255, 0.22);
+    }
+
+    /* Progress Bar for Continue Building Row */
+    .card-progress-wrap {
+      margin-bottom: 12px;
+    }
+
+    .card-progress-label {
+      display: flex;
+      justify-content: space-between;
+      font-size: 0.72rem;
+      color: var(--text-secondary);
+      margin-bottom: 5px;
+    }
+
+    .card-progress-bar {
+      height: 5px;
+      border-radius: 999px;
+      background: rgba(255, 255, 255, 0.1);
+      overflow: hidden;
+    }
+
+    .card-progress-fill {
+      height: 100%;
+      border-radius: 999px;
+      background: var(--gradient-highlight);
+    }
+
+    .card-actions {
+      margin-top: auto;
+      display: flex;
+      align-items: center;
+      gap: 8px;
+      padding-top: 8px;
+      border-top: 1px solid rgba(255, 255, 255, 0.06);
+      transition: opacity var(--transition-fast);
+    }
+
+    /* On desktop, reveal extra emphasis on hover while keeping accessible on mobile */
+    @media (hover: hover) and (pointer: fine) {
+      .project-card .card-actions {
+        opacity: 0.75;
+      }
+      .project-card:hover .card-actions {
+        opacity: 1;
+      }
+    }
+
+    .card-btn {
+      display: inline-flex;
+      align-items: center;
+      justify-content: center;
+      gap: 6px;
+      padding: 7px 12px;
+      border-radius: 7px;
+      font-size: 0.76rem;
+      font-weight: 600;
+      transition: var(--transition-fast);
+    }
+
+    .card-btn-play {
+      flex: 1;
+      background: #FFFFFF;
+      color: #080B14;
+    }
+
+    .card-btn-play:hover {
+      background: #E2E8F0;
+    }
+
+    .card-btn-icon {
+      width: 32px;
+      height: 32px;
+      padding: 0;
+      background: rgba(255, 255, 255, 0.08);
+      border: 1px solid rgba(255, 255, 255, 0.12);
+      color: var(--text-primary);
+    }
+
+    .card-btn-icon:hover {
+      background: rgba(57, 119, 255, 0.28);
+      border-color: var(--accent-blue);
+    }
+
+    .card-btn-icon.is-saved {
+      background: var(--accent-blue);
+      border-color: var(--accent-blue);
+      color: #fff;
+    }
+
+    /* ==========================================================================
+       9. TOP 10 TECHNICAL SKILLS (Netflix Top 10 Outlined Numbers)
+       ========================================================================== */
+    .skills-grid {
+      display: grid;
+      grid-template-columns: repeat(auto-fill, minmax(270px, 1fr));
+      gap: 20px;
+    }
+
+    .skill-card {
+      position: relative;
+      display: flex;
+      align-items: center;
+      gap: 16px;
+      padding: 20px 20px 20px 14px;
+      border-radius: var(--radius-md);
+      background: var(--bg-card);
+      border: 1px solid var(--border-subtle);
+      overflow: hidden;
+      transition: var(--transition-smooth);
+    }
+
+    .skill-card:hover {
+      transform: translateY(-4px);
+      border-color: var(--border-glow);
+      box-shadow: 0 14px 32px rgba(0, 0, 0, 0.45);
+    }
+
+    .skill-rank {
+      font-family: 'Poppins', sans-serif;
+      font-size: 4rem;
+      font-weight: 900;
+      line-height: 0.9;
+      min-width: 56px;
+      text-align: center;
+      color: transparent;
+      -webkit-text-stroke: 2px rgba(255, 255, 255, 0.28);
+      user-select: none;
+      transition: -webkit-text-stroke-color var(--transition-fast);
+    }
+
+    .skill-card:hover .skill-rank {
+      -webkit-text-stroke-color: var(--accent-red);
+    }
+
+    .skill-info {
+      flex: 1;
+      min-width: 0;
+    }
+
+    .skill-head {
+      display: flex;
+      align-items: center;
+      gap: 10px;
+      margin-bottom: 6px;
+    }
+
+    .skill-icon-box {
+      width: 34px;
+      height: 34px;
+      border-radius: 9px;
+      background: rgba(57, 119, 255, 0.16);
+      border: 1px solid rgba(57, 119, 255, 0.3);
+      display: grid;
+      place-items: center;
+      color: #93C5FD;
+      flex-shrink: 0;
+    }
+
+    .skill-name {
+      font-size: 1rem;
+      font-weight: 700;
+      color: var(--text-primary);
+    }
+
+    .skill-desc {
+      font-size: 0.8rem;
+      color: var(--text-secondary);
+      margin-bottom: 10px;
+      line-height: 1.45;
+    }
+
+    .skill-meter-meta {
+      display: flex;
+      justify-content: space-between;
+      font-size: 0.72rem;
+      color: var(--text-secondary);
+      margin-bottom: 5px;
+    }
+
+    .skill-meter {
+      height: 6px;
+      border-radius: 999px;
+      background: rgba(255, 255, 255, 0.08);
+      overflow: hidden;
+    }
+
+    .skill-meter-fill {
+      height: 100%;
+      width: 0%;
+      border-radius: 999px;
+      background: var(--gradient-highlight);
+      transition: width 1s cubic-bezier(0.22, 1, 0.36, 1);
+    }
+
+    /* ==========================================================================
+       10. ABOUT ME — "THE STORY OF KIRUTHIKA" WEB SERIES
+       ========================================================================== */
+    .story-section {
+      background: linear-gradient(180deg, rgba(17, 24, 39, 0.55) 0%, rgba(8, 11, 20, 0.9) 100%);
+      border-top: 1px solid var(--border-subtle);
+      border-bottom: 1px solid var(--border-subtle);
+    }
+
+    .season-tabs {
+      display: flex;
+      flex-wrap: wrap;
+      gap: 10px;
+      margin-bottom: 24px;
+    }
+
+    .season-tab {
+      padding: 10px 20px;
+      border-radius: 10px;
+      background: var(--bg-card);
+      border: 1px solid var(--border-subtle);
+      color: var(--text-secondary);
+      font-weight: 600;
+      font-size: 0.88rem;
+      transition: var(--transition-fast);
+    }
+
+    .season-tab:hover {
+      color: var(--text-primary);
+      border-color: rgba(57, 119, 255, 0.45);
+    }
+
+    .season-tab.active {
+      background: var(--gradient-hotstar);
+      color: #FFFFFF;
+      border-color: transparent;
+      box-shadow: 0 6px 20px rgba(57, 119, 255, 0.35);
+    }
+
+    .season-banner {
+      padding: 18px 22px;
+      border-radius: var(--radius-md);
+      background: rgba(24, 34, 53, 0.65);
+      border: 1px solid var(--border-subtle);
+      margin-bottom: 22px;
+      display: flex;
+      flex-wrap: wrap;
+      align-items: center;
+      justify-content: space-between;
+      gap: 12px;
+    }
+
+    .season-banner h3 {
+      font-size: 1.2rem;
+      font-weight: 700;
+    }
+
+    .season-banner p {
+      color: var(--text-secondary);
+      font-size: 0.9rem;
+    }
+
+    .episodes-grid {
+      display: grid;
+      grid-template-columns: repeat(auto-fill, minmax(300px, 1fr));
+      gap: 20px;
+    }
+
+    .episode-card {
+      border-radius: var(--radius-md);
+      background: var(--bg-card);
+      border: 1px solid var(--border-subtle);
+      overflow: hidden;
+      cursor: pointer;
+      transition: var(--transition-smooth);
+      display: flex;
+      flex-direction: column;
+    }
+
+    .episode-card:hover {
+      transform: translateY(-5px);
+      border-color: var(--border-glow);
+      box-shadow: 0 16px 34px rgba(0, 0, 0, 0.5);
+    }
+
+    .episode-thumb-wrap {
+      position: relative;
+      aspect-ratio: 16 / 9;
+      overflow: hidden;
+    }
+
+    .episode-thumb {
+      width: 100%;
+      height: 100%;
+      object-fit: cover;
+      transition: transform 0.5s ease;
+    }
+
+    .episode-card:hover .episode-thumb {
+      transform: scale(1.07);
+    }
+
+    .episode-play-badge {
+      position: absolute;
+      inset: 0;
+      display: grid;
+      place-items: center;
+      background: rgba(8, 11, 20, 0.35);
+      opacity: 0;
+      transition: opacity var(--transition-fast);
+    }
+
+    .episode-card:hover .episode-play-badge {
+      opacity: 1;
+    }
+
+    .episode-play-circle {
+      width: 48px;
+      height: 48px;
+      border-radius: 50%;
+      background: rgba(255, 255, 255, 0.92);
+      color: #080B14;
+      display: grid;
+      place-items: center;
+      box-shadow: 0 8px 20px rgba(0, 0, 0, 0.5);
+    }
+
+    .episode-meta {
+      padding: 16px;
+      flex: 1;
+      display: flex;
+      flex-direction: column;
+    }
+
+    .episode-code {
+      display: inline-flex;
+      align-items: center;
+      gap: 8px;
+      font-size: 0.72rem;
+      font-weight: 700;
+      letter-spacing: 0.1em;
+      text-transform: uppercase;
+      color: var(--accent-blue);
+      margin-bottom: 6px;
+    }
+
+    .episode-title {
+      font-size: 1.05rem;
+      font-weight: 700;
+      margin-bottom: 6px;
+    }
+
+    .episode-summary {
+      font-size: 0.85rem;
+      color: var(--text-secondary);
+      line-height: 1.5;
+    }
+
+    /* ==========================================================================
+       11. EXPERIENCE & ACHIEVEMENTS TIMELINE
+       ========================================================================== */
+    .timeline {
+      position: relative;
+      display: grid;
+      gap: 20px;
+      padding-left: 28px;
+    }
+
+    .timeline::before {
+      content: '';
+      position: absolute;
+      left: 7px;
+      top: 8px;
+      bottom: 8px;
+      width: 2px;
+      background: linear-gradient(180deg, var(--accent-red) 0%, var(--accent-blue) 55%, var(--accent-violet) 100%);
+    }
+
+    .timeline-item {
+      position: relative;
+      padding: 22px 24px;
+      border-radius: var(--radius-md);
+      background: var(--bg-card);
+      border: 1px solid var(--border-subtle);
+      transition: var(--transition-smooth);
+    }
+
+    .timeline-item:hover {
+      border-color: var(--border-glow);
+      transform: translateX(4px);
+    }
+
+    .timeline-dot {
+      position: absolute;
+      left: -27px;
+      top: 26px;
+      width: 14px;
+      height: 14px;
+      border-radius: 50%;
+      background: var(--gradient-highlight);
+      border: 3px solid var(--bg-primary);
+      box-shadow: 0 0 12px rgba(113, 56, 255, 0.7);
+    }
+
+    .timeline-top {
+      display: flex;
+      flex-wrap: wrap;
+      justify-content: space-between;
+      align-items: center;
+      gap: 10px;
+      margin-bottom: 8px;
+    }
+
+    .timeline-type {
+      font-size: 0.72rem;
+      font-weight: 700;
+      text-transform: uppercase;
+      letter-spacing: 0.1em;
+      padding: 4px 10px;
+      border-radius: 6px;
+      background: rgba(57, 119, 255, 0.16);
+      color: #93C5FD;
+    }
+
+    .timeline-period {
+      font-size: 0.82rem;
+      color: var(--text-secondary);
+      font-weight: 600;
+    }
+
+    .timeline-title {
+      font-size: 1.12rem;
+      font-weight: 700;
+      margin-bottom: 4px;
+    }
+
+    .timeline-org {
+      font-size: 0.9rem;
+      color: #CBD5E1;
+      font-weight: 500;
+      margin-bottom: 8px;
+    }
+
+    .timeline-desc {
+      font-size: 0.88rem;
+      color: var(--text-secondary);
+      line-height: 1.55;
+    }
+
+    /* ==========================================================================
+       12. VIEWER RATINGS — TESTIMONIALS
+       ========================================================================== */
+    .ratings-overview {
+      display: flex;
+      flex-wrap: wrap;
+      align-items: center;
+      justify-content: space-between;
+      gap: 20px;
+      padding: 24px 28px;
+      border-radius: var(--radius-lg);
+      background: linear-gradient(135deg, rgba(24, 34, 53, 0.95) 0%, rgba(17, 24, 39, 0.95) 100%);
+      border: 1px solid var(--border-subtle);
+      margin-bottom: 24px;
+    }
+
+    .rating-score-box {
+      display: flex;
+      align-items: center;
+      gap: 18px;
+    }
+
+    .rating-big {
+      font-family: 'Poppins', sans-serif;
+      font-size: 2.8rem;
+      font-weight: 900;
+      background: var(--gradient-highlight);
+      -webkit-background-clip: text;
+      -webkit-text-fill-color: transparent;
+      line-height: 1;
+    }
+
+    .rating-stars {
+      color: #FBBF24;
+      font-size: 1.05rem;
+      letter-spacing: 2px;
+    }
+
+    .placeholder-notice {
+      font-size: 0.78rem;
+      color: #CBD5E1;
+      padding: 7px 14px;
+      border-radius: 999px;
+      background: rgba(255, 255, 255, 0.06);
+      border: 1px dashed rgba(255, 255, 255, 0.22);
+    }
+
+    .testimonials-grid {
+      display: grid;
+      grid-template-columns: repeat(auto-fill, minmax(290px, 1fr));
+      gap: 20px;
+    }
+
+    .testimonial-card {
+      padding: 22px;
+      border-radius: var(--radius-md);
+      background: var(--bg-card);
+      border: 1px solid var(--border-subtle);
+      display: flex;
+      flex-direction: column;
+      gap: 14px;
+      transition: var(--transition-smooth);
+    }
+
+    .testimonial-card:hover {
+      transform: translateY(-4px);
+      border-color: var(--border-glow);
+    }
+
+    .testimonial-head {
+      display: flex;
+      align-items: center;
+      gap: 12px;
+    }
+
+    .reviewer-avatar {
+      width: 44px;
+      height: 44px;
+      border-radius: 50%;
+      background: var(--gradient-hotstar);
+      display: grid;
+      place-items: center;
+      font-family: 'Poppins', sans-serif;
+      font-weight: 700;
+      font-size: 0.92rem;
+      flex-shrink: 0;
+    }
+
+    .reviewer-name {
+      font-weight: 700;
+      font-size: 0.98rem;
+    }
+
+    .reviewer-project {
+      font-size: 0.78rem;
+      color: var(--accent-blue);
+      font-weight: 600;
+    }
+
+    .testimonial-quote {
+      font-size: 0.88rem;
+      color: var(--text-secondary);
+      line-height: 1.6;
+      font-style: italic;
+    }
+
+    /* ==========================================================================
+       13. CONTACT — START A NEW SEASON & FOOTER
+       ========================================================================== */
+    .contact-banner {
+      position: relative;
+      border-radius: var(--radius-lg);
+      padding: clamp(36px, 6vw, 64px) clamp(24px, 5vw, 56px);
+      background: linear-gradient(135deg, rgba(229, 9, 20, 0.16) 0%, rgba(24, 34, 53, 0.95) 45%, rgba(57, 119, 255, 0.22) 100%);
+      border: 1px solid rgba(255, 255, 255, 0.12);
+      overflow: hidden;
+      text-align: center;
+    }
+
+    .contact-title {
+      font-size: clamp(1.8rem, 4vw, 3rem);
+      font-weight: 900;
+      margin-bottom: 12px;
+    }
+
+    .contact-text {
+      color: #CBD5E1;
+      max-width: 620px;
+      margin: 0 auto 28px;
+      font-size: 1rem;
+    }
+
+    .contact-buttons {
+      display: flex;
+      flex-wrap: wrap;
+      justify-content: center;
+      gap: 14px;
+      margin-bottom: 28px;
+    }
+
+    .social-row {
+      display: flex;
+      justify-content: center;
+      gap: 14px;
+    }
+
+    .social-circle {
+      width: 44px;
+      height: 44px;
+      border-radius: 50%;
+      background: rgba(255, 255, 255, 0.08);
+      border: 1px solid rgba(255, 255, 255, 0.14);
+      display: grid;
+      place-items: center;
+      transition: var(--transition-fast);
+    }
+
+    .social-circle:hover {
+      background: var(--gradient-highlight);
+      border-color: transparent;
+      transform: translateY(-3px);
+    }
+
+    .site-footer {
+      text-align: center;
+      padding: 36px 24px 64px;
+      border-top: 1px solid var(--border-subtle);
+      color: var(--text-secondary);
+      font-size: 0.88rem;
+    }
+
+    .site-footer strong {
+      color: var(--text-primary);
+    }
+
+    /* ==========================================================================
+       14. MODALS (Project Detail, Episode Detail, Search, Watchlist, Collaborate)
+       ========================================================================== */
+    .modal-backdrop {
+      position: fixed;
+      inset: 0;
+      z-index: 1200;
+      background: rgba(4, 6, 12, 0.82);
+      backdrop-filter: blur(10px);
+      -webkit-backdrop-filter: blur(10px);
+      display: none;
+      align-items: center;
+      justify-content: center;
+      padding: 20px;
+      overflow-y: auto;
+    }
+
+    .modal-backdrop.is-open {
+      display: flex;
+      animation: fadeIn 0.22s ease;
+    }
+
+    @keyframes fadeIn {
+      from { opacity: 0; }
+      to { opacity: 1; }
+    }
+
+    .modal-dialog {
+      position: relative;
+      width: 100%;
+      max-width: 860px;
+      max-height: 90vh;
+      overflow-y: auto;
+      border-radius: var(--radius-lg);
+      background: #0E1422;
+      border: 1px solid rgba(255, 255, 255, 0.12);
+      box-shadow: 0 28px 80px rgba(0, 0, 0, 0.85);
+      animation: modalSlideUp 0.28s cubic-bezier(0.22, 1, 0.36, 1);
+    }
+
+    @keyframes modalSlideUp {
+      from { opacity: 0; transform: translateY(20px) scale(0.98); }
+      to { opacity: 1; transform: translateY(0) scale(1); }
+    }
+
+    .modal-close {
+      position: absolute;
+      top: 16px;
+      right: 16px;
+      z-index: 10;
+      width: 38px;
+      height: 38px;
+      border-radius: 50%;
+      background: rgba(8, 11, 20, 0.85);
+      border: 1px solid rgba(255, 255, 255, 0.18);
+      color: #FFFFFF;
+      display: grid;
+      place-items: center;
+      transition: var(--transition-fast);
+    }
+
+    .modal-close:hover {
+      background: var(--accent-red);
+      border-color: var(--accent-red);
+    }
+
+    .modal-hero {
+      position: relative;
+      height: 280px;
+      overflow: hidden;
+    }
+
+    .modal-hero img {
+      width: 100%;
+      height: 100%;
+      object-fit: cover;
+    }
+
+    .modal-hero-overlay {
+      position: absolute;
+      inset: 0;
+      background: linear-gradient(180deg, rgba(14, 20, 34, 0.15) 0%, #0E1422 100%);
+    }
+
+    .modal-hero-title {
+      position: absolute;
+      left: 28px;
+      right: 28px;
+      bottom: 18px;
+    }
+
+    .modal-body {
+      padding: 8px 28px 30px;
+    }
+
+    .modal-grid-2 {
+      display: grid;
+      grid-template-columns: repeat(auto-fit, minmax(260px, 1fr));
+      gap: 18px;
+      margin: 20px 0;
+    }
+
+    .modal-info-box {
+      padding: 16px;
+      border-radius: var(--radius-md);
+      background: var(--bg-card);
+      border: 1px solid var(--border-subtle);
+    }
+
+    .modal-info-box h4 {
+      font-size: 0.86rem;
+      text-transform: uppercase;
+      letter-spacing: 0.08em;
+      color: var(--accent-blue);
+      margin-bottom: 8px;
+    }
+
+    .modal-info-box p,
+    .modal-info-box li {
+      font-size: 0.88rem;
+      color: var(--text-secondary);
+      line-height: 1.55;
+    }
+
+    .modal-info-box ul {
+      padding-left: 18px;
+      display: grid;
+      gap: 6px;
+    }
+
+    .modal-screenshots {
+      display: grid;
+      grid-template-columns: repeat(auto-fit, minmax(180px, 1fr));
+      gap: 12px;
+      margin-top: 12px;
+    }
+
+    .modal-screenshots img {
+      width: 100%;
+      aspect-ratio: 16 / 9;
+      object-fit: cover;
+      border-radius: 8px;
+      border: 1px solid var(--border-subtle);
+    }
+
+    /* Search & Watchlist Modals */
+    .modal-dialog--compact {
+      max-width: 660px;
+      padding: 28px;
+    }
+
+    .search-input-wrap {
+      display: flex;
+      align-items: center;
+      gap: 12px;
+      padding: 12px 16px;
+      border-radius: 12px;
+      background: var(--bg-card);
+      border: 1px solid rgba(57, 119, 255, 0.35);
+      margin-bottom: 18px;
+    }
+
+    .search-input {
+      width: 100%;
+      background: transparent;
+      border: none;
+      color: var(--text-primary);
+      font-size: 1rem;
+      outline: none;
+    }
+
+    .search-results-list {
+      display: grid;
+      gap: 10px;
+      max-height: 55vh;
+      overflow-y: auto;
+    }
+
+    .search-result-item {
+      display: flex;
+      align-items: center;
+      justify-content: space-between;
+      gap: 12px;
+      padding: 12px 14px;
+      border-radius: 10px;
+      background: var(--bg-card);
+      border: 1px solid var(--border-subtle);
+      cursor: pointer;
+      transition: var(--transition-fast);
+    }
+
+    .search-result-item:hover {
+      border-color: var(--accent-blue);
+      background: var(--bg-card-hover);
+    }
+
+    /* Toast Notification */
+    .toast {
+      position: fixed;
+      bottom: 28px;
+      right: 28px;
+      z-index: 1500;
+      padding: 12px 20px;
+      border-radius: 10px;
+      background: rgba(24, 34, 53, 0.96);
+      border: 1px solid rgba(57, 119, 255, 0.5);
+      color: #FFFFFF;
+      font-size: 0.88rem;
+      font-weight: 500;
+      box-shadow: 0 12px 30px rgba(0, 0, 0, 0.55);
+      opacity: 0;
+      transform: translateY(14px);
+      pointer-events: none;
+      transition: opacity 0.25s ease, transform 0.25s ease;
+    }
+
+    .toast.is-visible {
+      opacity: 1;
+      transform: translateY(0);
+    }
+
+    /* ==========================================================================
+       15. RESPONSIVE DESIGN & REDUCED MOTION
+       ========================================================================== */
+    @media (max-width: 960px) {
+      .sidebar {
+        display: none;
+      }
+      .mobile-bottom-nav {
+        display: flex;
+      }
+      .app-main {
+        margin-left: 0;
+        padding-bottom: 68px;
+      }
+      .top-navbar {
+        padding: 0 18px;
+      }
+      .hero {
+        padding: calc(var(--navbar-height) + 28px) 20px 56px;
+        min-height: 82vh;
+      }
+      .filter-bar-wrap,
+      .carousel-row,
+      .section-container {
+        padding-left: 20px;
+        padding-right: 20px;
+      }
+      .toast {
+        bottom: 84px;
+        right: 16px;
+        left: 16px;
+        text-align: center;
+      }
+    }
+
+    @media (max-width: 600px) {
+      .profile-label {
+        display: none;
+      }
+      .brand-wordmark span {
+        display: none;
+      }
+      .project-card {
+        flex: 0 0 264px;
+      }
+      .project-card.has-rank {
+        flex: 0 0 288px;
+        padding-left: 28px;
+      }
+      .rank-number-overlay {
+        font-size: 5rem;
+      }
+      .modal-hero {
+        height: 210px;
+      }
+      .modal-body {
+        padding: 8px 18px 24px;
+      }
+    }
+
+    @media (prefers-reduced-motion: reduce) {
+      *, *::before, *::after {
+        animation-duration: 0.01ms !important;
+        animation-iteration-count: 1 !important;
+        transition-duration: 0.01ms !important;
+        scroll-behavior: auto !important;
+      }
+    }
+  </style>
+</head>
+<body>
+
+  <!-- ========================================================================
+       INTRO SPLASH SCREEN
+       ======================================================================== -->
+  <div id="splashScreen" class="splash-screen" role="dialog" aria-label="Welcome intro">
+    <div class="splash-logo-wrap">
+      <div class="splash-glow"></div>
+      <div class="splash-ring"></div>
+      <div class="splash-initials">KV</div>
+    </div>
+    <h2 class="splash-name">KIRUTHIKA V</h2>
+    <p class="splash-subtitle">SOFTWARE DEVELOPER</p>
+    <button id="skipSplashBtn" class="splash-skip" type="button">Skip Intro</button>
+  </div>
+
+  <!-- ========================================================================
+       DESKTOP LEFT EXPANDABLE SIDEBAR (Hotstar Style)
+       ======================================================================== -->
+  <aside class="sidebar" aria-label="Primary Sidebar Navigation">
+    <a href="#home" class="sidebar-logo" aria-label="KIRUTHIKA V Home">
+      <div class="sidebar-logo-icon">KV</div>
+      <span class="sidebar-logo-text">KIRUTHIKA V</span>
+    </a>
+    <nav class="sidebar-nav" id="sidebarNav">
+      <a href="#home" class="sidebar-link active" data-section="home">
+        <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M3 9l9-7 9 7v11a2 2 0 0 1-2 2H5a2 2 0 0 1-2-2z"/><polyline points="9 22 9 12 15 12 15 22"/></svg>
+        <span>Home</span>
+      </a>
+      <a href="#projects" class="sidebar-link" data-section="projects">
+        <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><rect x="2" y="7" width="20" height="14" rx="2" ry="2"/><path d="M16 21V5a2 2 0 0 0-2-2h-4a2 2 0 0 0-2 2v16"/></svg>
+        <span>Projects</span>
+      </a>
+      <a href="#skills" class="sidebar-link" data-section="skills">
+        <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><polygon points="12 2 15.09 8.26 22 9.27 17 14.14 18.18 21.02 12 17.77 5.82 21.02 7 14.14 2 9.27 8.91 8.26 12 2"/></svg>
+        <span>Skills</span>
+      </a>
+      <a href="#experience" class="sidebar-link" data-section="experience">
+        <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><circle cx="12" cy="8" r="7"/><polyline points="8.21 13.89 7 23 12 20 17 23 15.79 13.88"/></svg>
+        <span>Experience</span>
+      </a>
+      <a href="#story" class="sidebar-link" data-section="story">
+        <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><polygon points="5 3 19 12 5 21 5 3"/></svg>
+        <span>My Story</span>
+      </a>
+      <a href="#reviews" class="sidebar-link" data-section="reviews">
+        <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M21 15a2 2 0 0 1-2 2H7l-4 4V5a2 2 0 0 1 2-2h14a2 2 0 0 1 2 2z"/></svg>
+        <span>Reviews</span>
+      </a>
+      <a href="#contact" class="sidebar-link" data-section="contact">
+        <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M4 4h16c1.1 0 2 .9 2 2v12c0 1.1-.9 2-2 2H4c-1.1 0-2-.9-2-2V6c0-1.1.9-2 2-2z"/><polyline points="22,6 12,13 2,6"/></svg>
+        <span>Contact</span>
+      </a>
+    </nav>
+  </aside>
+
+  <!-- ========================================================================
+       TOP GLASSMORPHISM NAVBAR (Netflix Style)
+       ======================================================================== -->
+  <header class="top-navbar" id="topNavbar">
+    <a href="#home" class="navbar-brand" aria-label="KIRUTHIKA V Portfolio Home">
+      <div class="brand-badge">KV</div>
+      <div class="brand-wordmark">
+        KIRUTHIKA V
+        <span>STREAMING PORTFOLIO</span>
+      </div>
+    </a>
+
+    <div class="navbar-actions">
+      <button id="openSearchBtn" class="nav-icon-btn" type="button" aria-label="Search projects, skills, and story">
+        <svg width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round"><circle cx="11" cy="11" r="8"/><line x1="21" y1="21" x2="16.65" y2="16.65"/></svg>
+      </button>
+
+      <button id="openWatchlistBtn" class="nav-icon-btn" type="button" aria-label="Open Watchlist">
+        <svg width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round"><path d="M19 21l-7-5-7 5V5a2 2 0 0 1 2-2h10a2 2 0 0 1 2 2z"/></svg>
+        <span id="watchlistCount" class="watchlist-count">0</span>
+      </button>
+
+      <a id="navLinkedinLink" href="https://linkedin.com/in/kiruthika7" target="_blank" rel="noopener noreferrer" class="nav-icon-btn" aria-label="LinkedIn Profile">
+        <svg width="18" height="18" viewBox="0 0 24 24" fill="currentColor"><path d="M19 3a2 2 0 0 1 2 2v14a2 2 0 0 1-2 2H5a2 2 0 0 1-2-2V5a2 2 0 0 1 2-2h14m-.5 15.5v-5.3a3.26 3.26 0 0 0-3.26-3.26c-.85 0-1.84.52-2.28 1.3v-1.11h-2.79v8.37h2.79v-4.93c0-.77.62-1.4 1.39-1.4a1.4 1.4 0 0 1 1.4 1.4v4.93h2.75M6.88 8.56a1.68 1.68 0 0 0 1.68-1.68c0-.93-.75-1.69-1.68-1.69a1.69 1.69 0 0 0-1.69 1.69c0 .93.76 1.68 1.69 1.68m1.39 9.94v-8.37H5.5v8.37h2.77z"/></svg>
+      </a>
+
+      <a href="#story" class="profile-pill" aria-label="Profile Kiruthika V">
+        <div class="profile-avatar">KV</div>
+        <span class="profile-label">Kiruthika</span>
+      </a>
+    </div>
+  </header>
+
+  <!-- ========================================================================
+       MOBILE FIXED BOTTOM NAVIGATION
+       ======================================================================== -->
+  <nav class="mobile-bottom-nav" id="mobileBottomNav" aria-label="Mobile Navigation">
+    <a href="#home" class="mobile-nav-link active" data-section="home">
+      <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><path d="M3 9l9-7 9 7v11a2 2 0 0 1-2 2H5a2 2 0 0 1-2-2z"/></svg>
+      <span>Home</span>
+    </a>
+    <a href="#projects" class="mobile-nav-link" data-section="projects">
+      <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><rect x="2" y="7" width="20" height="14" rx="2"/><path d="M16 21V5a2 2 0 0 0-2-2h-4a2 2 0 0 0-2 2v16"/></svg>
+      <span>Projects</span>
+    </a>
+    <a href="#skills" class="mobile-nav-link" data-section="skills">
+      <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><polygon points="12 2 15.09 8.26 22 9.27 17 14.14 18.18 21.02 12 17.77 5.82 21.02 7 14.14 2 9.27 8.91 8.26 12 2"/></svg>
+      <span>Skills</span>
+    </a>
+    <a href="#story" class="mobile-nav-link" data-section="story">
+      <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><polygon points="5 3 19 12 5 21 5 3"/></svg>
+      <span>Story</span>
+    </a>
+    <a href="#contact" class="mobile-nav-link" data-section="contact">
+      <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><path d="M4 4h16c1.1 0 2 .9 2 2v12c0 1.1-.9 2-2 2H4c-1.1 0-2-.9-2-2V6c0-1.1.9-2 2-2z"/><polyline points="22,6 12,13 2,6"/></svg>
+      <span>Contact</span>
+    </a>
+  </nav>
+
+  <!-- ========================================================================
+       MAIN CONTENT
+       ======================================================================== -->
+  <main class="app-main">
+
+    <!-- 1. CINEMATIC HERO BILLBOARD -->
+    <section id="home" class="hero" aria-label="Hero Billboard">
+      <div class="hero-backdrop">
+        <!-- REPLACE_IMAGE: Replace with your own wide developer/workspace banner image -->
+        <img
+          id="heroBgImage"
+          class="hero-bg-image"
+          src="https://images.unsplash.com/photo-1555066931-4365d14bab8c?auto=format&fit=crop&w=1800&q=80"
+          alt="Cinematic software development workspace background"
+        />
+        <div class="hero-overlay"></div>
+      </div>
+
+      <div class="hero-orb hero-orb--red"></div>
+      <div class="hero-orb hero-orb--blue"></div>
+
+      <div class="hero-content">
+        <h1 class="hero-title">KIRUTHIKA V</h1>
+        <div class="hero-role">SOFTWARE DEVELOPER</div>
+
+        <div class="hero-genres" aria-label="Specializations">
+          <span>SOFTWARE DEVELOPMENT</span>
+          <span class="hero-genre-dot">•</span>
+          <span>WEB DEVELOPMENT</span>
+          <span class="hero-genre-dot">•</span>
+          <span>AI</span>
+          <span class="hero-genre-dot">•</span>
+          <span>INNOVATION</span>
+        </div>
+
+        <p class="hero-tagline">"Crafting innovative software solutions that turn ideas into reality."</p>
+        <p class="hero-welcome-sub">Vanakkam! Welcome to my creative world.</p>
+
+        <div class="hero-actions">
+          <a href="#projects" class="btn btn-primary">
+            <svg width="16" height="16" viewBox="0 0 24 24" fill="currentColor"><polygon points="5 3 19 12 5 21 5 3"/></svg>
+            Explore My Work
+          </a>
+          <button id="heroWatchlistBtn" class="btn btn-glass" type="button">
+            <svg width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2"><line x1="12" y1="5" x2="12" y2="19"/><line x1="5" y1="12" x2="19" y2="12"/></svg>
+            <span>Add to Watchlist</span>
+          </button>
+          <a href="#story" class="btn btn-gradient">
+            <svg width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2"><circle cx="12" cy="12" r="10"/><line x1="12" y1="16" x2="12" y2="12"/><line x1="12" y1="8" x2="12.01" y2="8"/></svg>
+            More About Me
+          </a>
+        </div>
+      </div>
+    </section>
+
+    <!-- 2. CATEGORY FILTER CHIPS -->
+    <div class="filter-bar-wrap" aria-label="Project Categories">
+      <div class="filter-chips" id="categoryChips" role="tablist"></div>
+    </div>
+
+    <!-- 3. PROJECT SHOWCASE — 6 STREAMING CAROUSEL ROWS -->
+    <section id="projects" class="projects-section" aria-label="Project Showcase">
+      <div id="projectRowsContainer"></div>
+    </section>
+
+    <!-- 4. TOP 10 TECHNICAL SKILLS -->
+    <section id="skills" class="section-container reveal" aria-label="Top 10 Technical Skills">
+      <div class="section-header">
+        <div>
+          <span class="section-eyebrow">Tech Stack Rankings</span>
+          <h2 class="section-title">TOP 10 TECHNICAL SKILLS</h2>
+          <p class="section-subtitle">Core languages, computer science foundations, and modern AI workflows powering my builds. (Proficiency indicators are editable in data.)</p>
+        </div>
+      </div>
+      <div class="skills-grid" id="skillsGrid"></div>
+    </section>
+
+    <!-- 5. ABOUT ME — "THE STORY OF KIRUTHIKA" WEB SERIES -->
+    <section id="story" class="story-section" aria-label="My Story Web Series">
+      <div class="section-container reveal">
+        <div class="section-header">
+          <div>
+            <span class="section-eyebrow">Original Web Series</span>
+            <h2 class="section-title">THE STORY OF KIRUTHIKA</h2>
+            <p class="section-subtitle">Three seasons chronicling my journey from first lines of code to building real-world software.</p>
+          </div>
+        </div>
+
+        <div class="season-tabs" id="seasonTabs" role="tablist"></div>
+        <div class="season-banner" id="seasonBanner"></div>
+        <div class="episodes-grid" id="episodesGrid"></div>
+      </div>
+    </section>
+
+    <!-- 6. EXPERIENCE & ACHIEVEMENTS -->
+    <section id="experience" class="section-container reveal" aria-label="Experience and Achievements">
+      <div class="section-header">
+        <div>
+          <span class="section-eyebrow">Milestones &amp; Credentials</span>
+          <h2 class="section-title">EXPERIENCE &amp; ACHIEVEMENTS</h2>
+          <p class="section-subtitle">Education, technical certifications, workshops, academic projects, and learning milestones.</p>
+        </div>
+      </div>
+      <div class="timeline" id="experienceTimeline"></div>
+    </section>
+
+    <!-- 7. VIEWER RATINGS — TESTIMONIALS -->
+    <section id="reviews" class="section-container reveal" aria-label="Viewer Ratings and Testimonials">
+      <div class="section-header">
+        <div>
+          <span class="section-eyebrow">Critics &amp; Collaborators</span>
+          <h2 class="section-title">VIEWER RATINGS</h2>
+          <p class="section-subtitle">Feedback layout inspired by streaming audience scores.</p>
+        </div>
+      </div>
+
+      <div class="ratings-overview">
+        <div class="rating-score-box">
+          <div class="rating-big">4.9</div>
+          <div>
+            <div class="rating-stars" aria-label="5 out of 5 stars">★★★★★</div>
+            <div style="font-size:0.85rem; color:var(--text-secondary);">Sample Collaborator Score • 98% Match</div>
+          </div>
+        </div>
+        <div class="placeholder-notice">
+          Sample Placeholder Testimonials — Replace with genuine mentor, peer, or client reviews
+        </div>
+      </div>
+
+      <div class="testimonials-grid" id="testimonialsGrid"></div>
+    </section>
+
+    <!-- 8. CONTACT — START A NEW SEASON -->
+    <section id="contact" class="section-container reveal" aria-label="Contact Section">
+      <div class="contact-banner">
+        <span class="section-eyebrow" style="justify-content:center;">Season Finale &amp; Next Chapter</span>
+        <h2 class="contact-title">READY TO START A NEW SEASON?</h2>
+        <p class="contact-text">
+          Have an exciting idea or project? Let's connect and create something innovative together.
+        </p>
+
+        <div class="contact-buttons">
+          <button id="openCollaborateBtn" class="btn btn-gradient" type="button">
+            <svg width="17" height="17" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2"><polygon points="5 3 19 12 5 21 5 3"/></svg>
+            Let's Collaborate
+          </button>
+          <a id="contactEmailBtn" href="mailto:kiruthika56720@gmail.com" class="btn btn-primary">
+            <svg width="17" height="17" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2"><path d="M4 4h16c1.1 0 2 .9 2 2v12c0 1.1-.9 2-2 2H4c-1.1 0-2-.9-2-2V6c0-1.1.9-2 2-2z"/><polyline points="22,6 12,13 2,6"/></svg>
+            Email Me
+          </a>
+          <a id="contactLinkedinBtn" href="https://linkedin.com/in/kiruthika7" target="_blank" rel="noopener noreferrer" class="btn btn-glass">
+            LinkedIn
+          </a>
+          <a id="contactWhatsappBtn" href="https://wa.me/919876543210" target="_blank" rel="noopener noreferrer" class="btn btn-glass">
+            WhatsApp
+          </a>
+        </div>
+
+        <div class="social-row" id="socialRow"></div>
+      </div>
+    </section>
+
+    <!-- FOOTER -->
+    <footer class="site-footer">
+      <p><strong>Designed &amp; Developed by KIRUTHIKA V</strong></p>
+      <p style="margin-top:4px;">Turning ideas into reality, one line of code at a time.</p>
+    </footer>
+  </main>
+
+  <!-- ========================================================================
+       MODALS (Project Detail, Episode Detail, Search, Watchlist, Collaborate)
+       ======================================================================== -->
+  <div id="projectModal" class="modal-backdrop" role="dialog" aria-modal="true" aria-labelledby="modalProjectTitle">
+    <div class="modal-dialog">
+      <button class="modal-close" type="button" data-close-modal aria-label="Close modal">✕</button>
+      <div id="projectModalContent"></div>
+    </div>
+  </div>
+
+  <div id="searchModal" class="modal-backdrop" role="dialog" aria-modal="true" aria-label="Search Portfolio">
+    <div class="modal-dialog modal-dialog--compact">
+      <button class="modal-close" type="button" data-close-modal aria-label="Close search">✕</button>
+      <h3 style="margin-bottom:14px; font-size:1.25rem;">Search Portfolio</h3>
+      <div class="search-input-wrap">
+        <svg width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="#A7ADBA" stroke-width="2"><circle cx="11" cy="11" r="8"/><line x1="21" y1="21" x2="16.65" y2="16.65"/></svg>
+        <input id="searchInput" class="search-input" type="search" placeholder="Search projects, technologies, skills, or story..." autocomplete="off" />
+      </div>
+      <div id="searchResults" class="search-results-list"></div>
+    </div>
+  </div>
+
+  <div id="watchlistModal" class="modal-backdrop" role="dialog" aria-modal="true" aria-label="My Watchlist">
+    <div class="modal-dialog modal-dialog--compact">
+      <button class="modal-close" type="button" data-close-modal aria-label="Close watchlist">✕</button>
+      <h3 style="margin-bottom:6px; font-size:1.25rem;">My Watchlist</h3>
+      <p style="font-size:0.86rem; color:var(--text-secondary); margin-bottom:16px;">Saved projects stored locally in your browser.</p>
+      <div id="watchlistItems" class="search-results-list"></div>
+    </div>
+  </div>
+
+  <div id="collaborateModal" class="modal-backdrop" role="dialog" aria-modal="true" aria-label="Start a Collaboration">
+    <div class="modal-dialog modal-dialog--compact">
+      <button class="modal-close" type="button" data-close-modal aria-label="Close collaboration form">✕</button>
+      <h3 style="margin-bottom:6px; font-size:1.28rem;">Let's Collaborate</h3>
+      <p style="font-size:0.86rem; color:var(--text-secondary); margin-bottom:18px;">Send a quick pitch or inquiry directly to Kiruthika V.</p>
+      <form id="collaborateForm" style="display:grid; gap:12px;">
+        <input id="collabName" type="text" required placeholder="Your Name" style="padding:12px 14px; border-radius:10px; background:var(--bg-card); border:1px solid var(--border-subtle); color:#fff; font-family:inherit;" />
+        <input id="collabSubject" type="text" required placeholder="Project / Role / Idea Title" style="padding:12px 14px; border-radius:10px; background:var(--bg-card); border:1px solid var(--border-subtle); color:#fff; font-family:inherit;" />
+        <textarea id="collabMessage" rows="4" required placeholder="Tell me about your idea..." style="padding:12px 14px; border-radius:10px; background:var(--bg-card); border:1px solid var(--border-subtle); color:#fff; font-family:inherit; resize:vertical;"></textarea>
+        <button type="submit" class="btn btn-gradient">Send via Email</button>
+      </form>
+    </div>
+  </div>
+
+  <!-- Toast Notification -->
+  <div id="toast" class="toast" role="status" aria-live="polite"></div>
+
+  <!-- ========================================================================
+       VANILLA JAVASCRIPT — DATA & DYNAMIC STREAMING ENGINE
+       ======================================================================== -->
+  <script>
+    /* ========================================================================
+       1. EDITABLE PORTFOLIO DATA (CUSTOMIZE EVERYTHING HERE!)
+       ======================================================================== */
+    const PORTFOLIO_DATA = {
+      brand: {
+        name: "KIRUTHIKA V",
+        initials: "KV",
+        title: "SOFTWARE DEVELOPER",
+        tagline: "Crafting innovative software solutions that turn ideas into reality.",
+        greeting: "Vanakkam! Welcome to my creative world.",
+        email: "kiruthika56720@gmail.com",
+        linkedin: "https://linkedin.com/in/kiruthika7",
+        // REPLACE_WHATSAPP: Replace with your real country code + phone number (no + or spaces)
+        whatsapp: "https://wa.me/919876543210",
+        // REPLACE_GITHUB: Replace with your GitHub profile URL
+        github: "https://github.com/kiruthika-v",
+        heroProjectId: "ai-study-copilot"
+      },
+
+      categories: [
+        "All",
+        "Featured",
+        "Web Development",
+        "Python",
+        "AI Projects",
+        "Case Studies",
+        "Creative Works"
+      ],
+
+      rows: [
+        {
+          id: "trending",
+          title: "TRENDING NOW",
+          badge: "Latest",
+          description: "Freshly shipped builds and standout software engineering highlights."
+        },
+        {
+          id: "top-portfolio",
+          title: "TOP PROJECTS IN MY PORTFOLIO",
+          badge: "Ranked",
+          description: "Most impactful builds ranked by technical depth and user value.",
+          ranked: true
+        },
+        {
+          id: "originals",
+          title: "KIRUTHIKA V ORIGINALS",
+          badge: "Original",
+          description: "Signature personal projects crafted from concept to deployment."
+        },
+        {
+          id: "continue-building",
+          title: "CONTINUE BUILDING",
+          badge: "In Progress",
+          description: "Active projects currently in development with live progress tracking."
+        },
+        {
+          id: "case-studies",
+          title: "CASE STUDY COLLECTION",
+          badge: "Deep Dive",
+          description: "Engineering challenges, architecture decisions, and measurable outcomes."
+        },
+        {
+          id: "learn-create",
+          title: "LEARN AND CREATE",
+          badge: "Growth",
+          description: "Certifications, technical courses, experiments, and creative coding."
+        }
+      ],
+
+      // REPLACE_PROJECTS: Update with your real projects, links, and screenshots
+      projects: [
+        {
+          id: "ai-study-copilot",
+          title: "AI Study & Code Copilot",
+          category: "AI Projects",
+          featured: true,
+          rows: ["trending", "top-portfolio", "originals"],
+          rank: 1,
+          thumbnail: "https://images.unsplash.com/photo-1677442136019-21780ecad995?auto=format&fit=crop&w=900&q=80",
+          shortDesc: "Intelligent study assistant that summarizes technical docs, generates quizzes, and explains code snippets.",
+          tags: ["Python", "AI Prompts", "JavaScript", "HTML/CSS"],
+          problem: "Students and self-taught developers spend hours switching between documentation, notes, and code editors to grasp complex CS concepts.",
+          solution: "Built a unified prompt-engineered workflow with structured summarization, interactive flashcard generation, and step-by-step code walkthroughs.",
+          features: [
+            "Structured topic breakdown with beginner-to-advanced modes",
+            "Instant quiz & flashcard generator from pasted notes",
+            "Clean dark-mode UI with keyboard-first shortcuts"
+          ],
+          results: "Reduced revision prep time in personal study sessions by ~45% and streamlined daily DSA practice.",
+          screenshots: [
+            "https://images.unsplash.com/photo-1677442136019-21780ecad995?auto=format&fit=crop&w=800&q=80",
+            "https://images.unsplash.com/photo-1555949963-ff9fe0c870eb?auto=format&fit=crop&w=800&q=80"
+          ],
+          github: "https://github.com/kiruthika-v",
+          demo: "#projects"
+        },
+        {
+          id: "cineflow-ui",
+          title: "CineFlow Streaming UI",
+          category: "Web Development",
+          featured: true,
+          rows: ["trending", "top-portfolio", "originals"],
+          rank: 2,
+          thumbnail: "https://images.unsplash.com/photo-1517694712202-14dd9538aa97?auto=format&fit=crop&w=900&q=80",
+          shortDesc: "Responsive OTT-inspired web interface featuring glassmorphism navigation, dynamic filtering, and watchlist persistence.",
+          tags: ["HTML5", "CSS3", "Vanilla JS", "localStorage"],
+          problem: "Many portfolio templates feel static and forgettable, failing to showcase UI/UX craftsmanship.",
+          solution: "Engineered a zero-framework streaming interface combining horizontal carousels, keyboard-accessible modals, and local state persistence.",
+          features: [
+            "Expandable sidebar and mobile bottom navigation",
+            "Live category filtering and search overlay",
+            "Persistent Watchlist powered by localStorage"
+          ],
+          results: "Achieved smooth 60fps interactions with zero external JS libraries.",
+          screenshots: [
+            "https://images.unsplash.com/photo-1517694712202-14dd9538aa97?auto=format&fit=crop&w=800&q=80",
+            "https://images.unsplash.com/photo-1504639725590-34d0984388bd?auto=format&fit=crop&w=800&q=80"
+          ],
+          github: "https://github.com/kiruthika-v",
+          demo: "#home"
+        },
+        {
+          id: "dsa-visualizer",
+          title: "AlgoPulse DSA Visualizer",
+          category: "Case Studies",
+          featured: true,
+          rows: ["trending", "top-portfolio", "case-studies"],
+          rank: 3,
+          thumbnail: "https://images.unsplash.com/photo-1551288049-bebda4e38f71?auto=format&fit=crop&w=900&q=80",
+          shortDesc: "Interactive visualization engine for sorting, searching, and graph traversal algorithms.",
+          tags: ["C++", "JavaScript", "DSA", "CSS3"],
+          problem: "Abstract algorithms like Dijkstra's and QuickSort are hard to intuit from static textbook diagrams alone.",
+          solution: "Designed an interactive step-by-step animation engine with speed controls and complexity breakdowns.",
+          features: [
+            "Real-time step counter and comparison metrics",
+            "Adjustable array size and animation speed",
+            "Side-by-side time & space complexity notes"
+          ],
+          results: "Helped peers visualize recursion and graph states clearly during study workshops.",
+          screenshots: [
+            "https://images.unsplash.com/photo-1551288049-bebda4e38f71?auto=format&fit=crop&w=800&q=80"
+          ],
+          github: "https://github.com/kiruthika-v",
+          demo: "#projects"
+        },
+        {
+          id: "pytrack-expense",
+          title: "PyTrack Smart Budget CLI & Web",
+          category: "Python",
+          featured: false,
+          rows: ["trending", "originals", "case-studies"],
+          rank: 4,
+          thumbnail: "https://images.unsplash.com/photo-1526374965328-7f61d4dc18c5?auto=format&fit=crop&w=900&q=80",
+          shortDesc: "Python-powered expense analyzer with SQL storage, category insights, and monthly CSV exports.",
+          tags: ["Python", "SQL", "Data Analysis"],
+          problem: "Tracking daily student and project expenses across spreadsheets was error-prone and time-consuming.",
+          solution: "Created a structured Python + SQL tracker with automated category summaries and budget threshold alerts.",
+          features: [
+            "Parameterized SQL queries for fast monthly aggregation",
+            "Clean CLI commands and CSV report generation",
+            "Automated category tagging rules"
+          ],
+          results: "Delivered instant monthly spending breakdowns in under 50ms.",
+          screenshots: [
+            "https://images.unsplash.com/photo-1526374965328-7f61d4dc18c5?auto=format&fit=crop&w=800&q=80"
+          ],
+          github: "https://github.com/kiruthika-v",
+          demo: "#projects"
+        },
+        {
+          id: "smart-campus-portal",
+          title: "CampusConnect Event Hub",
+          category: "Web Development",
+          featured: false,
+          rows: ["top-portfolio", "case-studies"],
+          rank: 5,
+          thumbnail: "https://images.unsplash.com/photo-1522071820081-009f0129c71c?auto=format&fit=crop&w=900&q=80",
+          shortDesc: "Centralized student club & workshop discovery platform with filterable schedules and bookmarks.",
+          tags: ["HTML", "CSS", "JavaScript", "SQL"],
+          problem: "Campus hackathon and workshop announcements were scattered across multiple chat groups.",
+          solution: "Designed a clean event hub with category chips, instant search, and saved event reminders.",
+          features: [
+            "Mobile-first responsive event cards",
+            "Instant search by club, date, or topic",
+            "One-click calendar/share integration"
+          ],
+          results: "Streamlined event discovery in an academic prototype showcase.",
+          screenshots: [
+            "https://images.unsplash.com/photo-1522071820081-009f0129c71c?auto=format&fit=crop&w=800&q=80"
+          ],
+          github: "https://github.com/kiruthika-v",
+          demo: "#projects"
+        },
+        {
+          id: "prompt-studio",
+          title: "PromptCraft Library",
+          category: "AI Projects",
+          featured: true,
+          rows: ["continue-building", "originals"],
+          progress: 78,
+          thumbnail: "https://images.unsplash.com/photo-1620712943543-bcc4688e7485?auto=format&fit=crop&w=900&q=80",
+          shortDesc: "Curated workspace for reusable developer prompts, code-review templates, and debugging workflows.",
+          tags: ["AI Tools", "Prompt Engineering", "JavaScript"],
+          problem: "Effective prompts for debugging and architecture reviews are often lost in chat histories.",
+          solution: "Building a searchable, tag-based prompt library with one-click copy and variable placeholders.",
+          features: [
+            "Variable-filled prompt templates",
+            "Category filtering for coding, testing, and docs",
+            "Clipboard copy with instant feedback"
+          ],
+          results: "Currently at 78% completion — adding custom export/import next.",
+          screenshots: [
+            "https://images.unsplash.com/photo-1620712943543-bcc4688e7485?auto=format&fit=crop&w=800&q=80"
+          ],
+          github: "https://github.com/kiruthika-v",
+          demo: "#projects"
+        },
+        {
+          id: "devpulse-tracker",
+          title: "DevPulse Habit & Coding Log",
+          category: "Python",
+          featured: false,
+          rows: ["continue-building"],
+          progress: 62,
+          thumbnail: "https://images.unsplash.com/photo-1461749280684-dccba630e2f6?auto=format&fit=crop&w=900&q=80",
+          shortDesc: "Daily coding streak, DSA problem log, and Git commit reflection dashboard.",
+          tags: ["Python", "SQL", "Git"],
+          problem: "Maintaining consistency across DSA, web projects, and coursework requires clear visibility.",
+          solution: "Developing a lightweight tracker that logs solved problems, study hours, and weekly goals.",
+          features: [
+            "Topic-wise DSA progress breakdown",
+            "Weekly streak summary",
+            "Lightweight local database storage"
+          ],
+          results: "62% complete — refining analytics charts.",
+          screenshots: [
+            "https://images.unsplash.com/photo-1461749280684-dccba630e2f6?auto=format&fit=crop&w=800&q=80"
+          ],
+          github: "https://github.com/kiruthika-v",
+          demo: "#projects"
+        },
+        {
+          id: "creative-css-lab",
+          title: "Neon & Glass UI Lab",
+          category: "Creative Works",
+          featured: false,
+          rows: ["continue-building", "learn-create"],
+          progress: 85,
+          thumbnail: "https://images.unsplash.com/photo-1550745165-9bc0b252726f?auto=format&fit=crop&w=900&q=80",
+          shortDesc: "Collection of pure CSS3 micro-interactions, glassmorphic cards, and kinetic typography experiments.",
+          tags: ["CSS3", "UI/UX", "Animations"],
+          problem: "Exploring expressive visual polish without relying on heavy animation libraries.",
+          solution: "Crafted modular CSS components focusing on accessibility, GPU-friendly transforms, and reduced-motion support.",
+          features: [
+            "Pure CSS gradient borders and glow states",
+            "Accessible focus rings and reduced-motion fallbacks",
+            "Reusable card and button tokens"
+          ],
+          results: "85% complete — powers the design system of this portfolio.",
+          screenshots: [
+            "https://images.unsplash.com/photo-1550745165-9bc0b252726f?auto=format&fit=crop&w=800&q=80"
+          ],
+          github: "https://github.com/kiruthika-v",
+          demo: "#projects"
+        },
+        {
+          id: "cert-python-dsa",
+          title: "Python & DSA Mastery Track",
+          category: "Creative Works",
+          featured: false,
+          rows: ["learn-create"],
+          thumbnail: "https://images.unsplash.com/photo-1516321318423-f06f85e504b3?auto=format&fit=crop&w=900&q=80",
+          shortDesc: "Structured coursework, problem-solving notebooks, and core computer science certifications.",
+          tags: ["Python", "C++", "DSA"],
+          problem: "Building rock-solid fundamentals for technical interviews and production engineering.",
+          solution: "Completed structured modules covering recursion, trees, graphs, dynamic programming, and clean code.",
+          features: [
+            "150+ documented problem solutions",
+            "Time & space complexity cheat sheets",
+            "Clean C++ and Python reference implementations"
+          ],
+          results: "Strengthened analytical speed and code clarity.",
+          screenshots: [
+            "https://images.unsplash.com/photo-1516321318423-f06f85e504b3?auto=format&fit=crop&w=800&q=80"
+          ],
+          github: "https://github.com/kiruthika-v",
+          demo: "#projects"
+        },
+        {
+          id: "sql-query-cookbook",
+          title: "SQL & Relational Design Notes",
+          category: "Case Studies",
+          featured: false,
+          rows: ["learn-create", "case-studies"],
+          thumbnail: "https://images.unsplash.com/photo-1544383835-bda2bc66a55d?auto=format&fit=crop&w=900&q=80",
+          shortDesc: "Practical database schema case studies, normalization patterns, and query optimization notes.",
+          tags: ["SQL", "Database Design", "Case Study"],
+          problem: "Understanding how relational schemas scale and avoid redundant joins in real applications.",
+          solution: "Documented real-world schema exercises with indexing examples and clean ER diagrams.",
+          features: [
+            "Normalization walkthroughs (1NF to BCNF)",
+            "Window functions and CTE examples",
+            "Performance comparison notes"
+          ],
+          results: "Served as a quick-reference playbook for backend projects.",
+          screenshots: [
+            "https://images.unsplash.com/photo-1544383835-bda2bc66a55d?auto=format&fit=crop&w=800&q=80"
+          ],
+          github: "https://github.com/kiruthika-v",
+          demo: "#projects"
+        }
+      ],
+
+      // REPLACE_SKILLS: Edit proficiency numbers (0-100) and descriptions as you grow
+      skills: [
+        {
+          rank: 1,
+          name: "Python",
+          desc: "Scripting, automation, backend logic, and clean algorithmic problem solving.",
+          proficiency: 90,
+          levelLabel: "Core Strength",
+          icon: `<svg width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><polyline points="16 18 22 12 16 6"/><polyline points="8 6 2 12 8 18"/></svg>`
+        },
+        {
+          rank: 2,
+          name: "C++",
+          desc: "Object-oriented programming, STL mastery, and memory-efficient solutions.",
+          proficiency: 85,
+          levelLabel: "Strong",
+          icon: `<svg width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><rect x="4" y="4" width="16" height="16" rx="2"/><path d="M9 9h6v6H9z"/></svg>`
+        },
+        {
+          rank: 3,
+          name: "Data Structures and Algorithms",
+          desc: "Arrays, trees, graphs, dynamic programming, and complexity optimization.",
+          proficiency: 84,
+          levelLabel: "Strong",
+          icon: `<svg width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><circle cx="12" cy="5" r="3"/><circle cx="5" cy="19" r="3"/><circle cx="19" cy="19" r="3"/><line x1="10.5" y1="7.5" x2="6.5" y2="16.5"/><line x1="13.5" y1="7.5" x2="17.5" y2="16.5"/></svg>`
+        },
+        {
+          rank: 4,
+          name: "HTML",
+          desc: "Semantic HTML5 markup, accessibility landmarks, and SEO-friendly structure.",
+          proficiency: 94,
+          levelLabel: "Advanced",
+          icon: `<svg width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><path d="M4 3l1.5 16.5L12 21l6.5-1.5L20 3H4z"/></svg>`
+        },
+        {
+          rank: 5,
+          name: "CSS",
+          desc: "Modern Grid/Flexbox, responsive design, glassmorphism, and smooth animations.",
+          proficiency: 90,
+          levelLabel: "Advanced",
+          icon: `<svg width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><circle cx="12" cy="12" r="9"/><path d="M12 3a9 9 0 0 1 0 18"/></svg>`
+        },
+        {
+          rank: 6,
+          name: "JavaScript",
+          desc: "DOM manipulation, ES6+, async workflows, and interactive web applications.",
+          proficiency: 86,
+          levelLabel: "Strong",
+          icon: `<svg width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><polygon points="13 2 3 14 12 14 11 22 21 10 12 10 13 2"/></svg>`
+        },
+        {
+          rank: 7,
+          name: "SQL",
+          desc: "Relational schema design, joins, aggregations, and structured querying.",
+          proficiency: 82,
+          levelLabel: "Proficient",
+          icon: `<svg width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><ellipse cx="12" cy="5" rx="9" ry="3"/><path d="M21 12c0 1.66-4 3-9 3s-9-1.34-9-3"/><path d="M3 5v14c0 1.66 4 3 9 3s9-1.34 9-3V5"/></svg>`
+        },
+        {
+          rank: 8,
+          name: "Git and GitHub",
+          desc: "Version control, branching workflows, pull requests, and collaborative coding.",
+          proficiency: 88,
+          levelLabel: "Strong",
+          icon: `<svg width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><circle cx="18" cy="18" r="3"/><circle cx="6" cy="6" r="3"/><path d="M6 21V9a9 9 0 0 0 9 9"/></svg>`
+        },
+        {
+          rank: 9,
+          name: "AI Tools and Prompt Engineering",
+          desc: "Leveraging modern AI assistants for rapid prototyping, testing, and productivity.",
+          proficiency: 89,
+          levelLabel: "Strong",
+          icon: `<svg width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><path d="M12 2a4 4 0 0 1 4 4v2a4 4 0 0 1-8 0V6a4 4 0 0 1 4-4z"/><path d="M16 14H8a4 4 0 0 0-4 4v2h16v-2a4 4 0 0 0-4-4z"/></svg>`
+        },
+        {
+          rank: 10,
+          name: "Problem Solving",
+          desc: "Breaking ambiguous challenges into clean, testable, and maintainable steps.",
+          proficiency: 91,
+          levelLabel: "Core Strength",
+          icon: `<svg width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><path d="M9 18h6"/><path d="M10 22h4"/><path d="M12 2a7 7 0 0 0-4 12.7c.6.5 1 1.2 1 2h6c0-.8.4-1.5 1-2A7 7 0 0 0 12 2z"/></svg>`
+        }
+      ],
+
+      // REPLACE_STORY: Customize episodes with your personal journey
+      storySeasons: [
+        {
+          id: "season-1",
+          label: "Season 1",
+          title: "SEASON 1 – THE BEGINNING",
+          subtitle: "My introduction to programming, computer science, and technology.",
+          episodes: [
+            {
+              code: "S1 • E1",
+              duration: "Chapter 01",
+              title: "Hello, World!",
+              thumbnail: "https://images.unsplash.com/photo-1515879218367-8466d910aaa4?auto=format&fit=crop&w=800&q=80",
+              summary: "Discovering how lines of logic could turn a blank screen into something interactive and alive.",
+              fullStory: "My curiosity for technology began when I wrote my very first program. Seeing logic transform into real output sparked a lasting passion for software development and computer science."
+            },
+            {
+              code: "S1 • E2",
+              duration: "Chapter 02",
+              title: "Foundations of Logic",
+              thumbnail: "https://images.unsplash.com/photo-1509228468518-180dd4864904?auto=format&fit=crop&w=800&q=80",
+              summary: "Exploring loops, conditionals, functions, and structured thinking in computer science.",
+              fullStory: "I focused on mastering core programming fundamentals—understanding how computers think, breaking problems down into clear steps, and building strong analytical habits."
+            },
+            {
+              code: "S1 • E3",
+              duration: "Chapter 03",
+              title: "First Mini Builds",
+              thumbnail: "https://images.unsplash.com/photo-1498050108023-c5249f4df085?auto=format&fit=crop&w=800&q=80",
+              summary: "Creating early console utilities and simple static web pages from scratch.",
+              fullStory: "From small command-line calculators to early HTML pages, these first builds taught me the joy of debugging, patience, and shipping something tangible."
+            }
+          ]
+        },
+        {
+          id: "season-2",
+          label: "Season 2",
+          title: "SEASON 2 – THE LEARNING JOURNEY",
+          subtitle: "Learning Python, C++, web development, DSA, and exploring AI tools.",
+          episodes: [
+            {
+              code: "S2 • E1",
+              duration: "Chapter 04",
+              title: "Mastering Python & C++",
+              thumbnail: "https://images.unsplash.com/photo-1555066931-4365d14bab8c?auto=format&fit=crop&w=800&q=80",
+              summary: "Diving deep into Python versatility and C++ performance for software engineering.",
+              fullStory: "I expanded my toolkit with Python for rapid development and C++ for low-level understanding, object-oriented design, and algorithmic efficiency."
+            },
+            {
+              code: "S2 • E2",
+              duration: "Chapter 05",
+              title: "The DSA & SQL Grind",
+              thumbnail: "https://images.unsplash.com/photo-1504639725590-34d0984388bd?auto=format&fit=crop&w=800&q=80",
+              summary: "Practicing data structures, algorithms, and relational database design.",
+              fullStory: "Consistent problem-solving with trees, graphs, sorting, and SQL queries sharpened my ability to write clean, scalable, and well-structured code."
+            },
+            {
+              code: "S2 • E3",
+              duration: "Chapter 06",
+              title: "Web Craft & AI Exploration",
+              thumbnail: "https://images.unsplash.com/photo-1677442136019-21780ecad995?auto=format&fit=crop&w=800&q=80",
+              summary: "Combining HTML, CSS, JavaScript, and AI prompt engineering to build smarter apps.",
+              fullStory: "I paired modern front-end craft with AI tools and prompt engineering—learning how to accelerate workflows while keeping code quality and UX front and center."
+            }
+          ]
+        },
+        {
+          id: "season-3",
+          label: "Season 3",
+          title: "SEASON 3 – BUILDING THE FUTURE",
+          subtitle: "Developing real-world projects, improving technical skills, and working towards becoming a professional software developer.",
+          episodes: [
+            {
+              code: "S3 • E1",
+              duration: "Chapter 07",
+              title: "Shipping Real Projects",
+              thumbnail: "https://images.unsplash.com/photo-1522071820081-009f0129c71c?auto=format&fit=crop&w=800&q=80",
+              summary: "Turning ideas into polished, user-centered applications with Git & GitHub workflows.",
+              fullStory: "Every project became an opportunity to solve real problems—from designing intuitive interfaces to documenting architecture and collaborating via GitHub."
+            },
+            {
+              code: "S3 • E2",
+              duration: "Chapter 08",
+              title: "Design Meets Engineering",
+              thumbnail: "https://images.unsplash.com/photo-1550745165-9bc0b252726f?auto=format&fit=crop&w=800&q=80",
+              summary: "Focusing on accessibility, responsiveness, and memorable digital experiences.",
+              fullStory: "Great software isn't just functional—it feels effortless to use. I dedicate time to responsive layouts, keyboard accessibility, and thoughtful visual storytelling."
+            },
+            {
+              code: "S3 • E3",
+              duration: "Chapter 09",
+              title: "Next: Your Team",
+              thumbnail: "https://images.unsplash.com/photo-1519389950473-47ba0277781c?auto=format&fit=crop&w=800&q=80",
+              summary: "Ready to contribute, learn, and build impactful software as a professional developer.",
+              fullStory: "I am actively seeking opportunities where I can bring curiosity, strong engineering fundamentals, and creative energy to build meaningful products."
+            }
+          ]
+        }
+      ],
+
+      // REPLACE_EXPERIENCE: Update with your real degree, college, certifications, and milestones
+      experience: [
+        {
+          type: "Education",
+          period: "2022 – Present (Editable)",
+          title: "Bachelor's Degree in Computer Science / Engineering",
+          org: "Your University / College Name",
+          desc: "Focused on core computer science subjects including Data Structures, Algorithms, Database Management Systems, and Software Engineering."
+        },
+        {
+          type: "Certification",
+          period: "2024 (Editable)",
+          title: "Python, Web Development & AI Prompt Engineering",
+          org: "Online Technical Certifications & Bootcamps",
+          desc: "Completed hands-on tracks covering Python programming, responsive HTML5/CSS3/JS interfaces, SQL querying, and AI-assisted development."
+        },
+        {
+          type: "Workshop",
+          period: "2024 (Editable)",
+          title: "Full-Stack & Git Collaboration Workshops",
+          org: "Tech Community & Campus Seminars",
+          desc: "Participated in practical coding workshops focused on version control with Git & GitHub, clean code practices, and rapid prototyping."
+        },
+        {
+          type: "Achievement",
+          period: "2023 – 2025 (Editable)",
+          title: "Academic Projects & Coding Milestones",
+          org: "Personal & Team Builds",
+          desc: "Designed and delivered multiple interactive web applications, Python utilities, and algorithm visualizers while maintaining consistent DSA practice."
+        }
+      ],
+
+      // REPLACE_TESTIMONIALS: Sample placeholder cards — replace with genuine feedback
+      testimonials: [
+        {
+          name: "Sample Mentor Review",
+          initials: "SM",
+          rating: 5,
+          project: "Placeholder — Academic Project",
+          quote: "Placeholder review: Replace this text with genuine feedback from a professor, project mentor, or team lead who has reviewed your code."
+        },
+        {
+          name: "Sample Teammate Review",
+          initials: "ST",
+          rating: 5,
+          project: "Placeholder — Team Collaboration",
+          quote: "Placeholder review: Replace this text with real feedback from a hackathon partner or classmate you collaborated with."
+        },
+        {
+          name: "Sample Peer Review",
+          initials: "SP",
+          rating: 5,
+          project: "Placeholder — UI/UX Showcase",
+          quote: "Placeholder review: Replace this text with authentic feedback from someone who tested your live application."
+        }
+      ],
+
+      socialLinks: [
+        {
+          name: "LinkedIn",
+          url: "https://linkedin.com/in/kiruthika7",
+          icon: `<svg width="18" height="18" viewBox="0 0 24 24" fill="currentColor"><path d="M19 3a2 2 0 0 1 2 2v14a2 2 0 0 1-2 2H5a2 2 0 0 1-2-2V5a2 2 0 0 1 2-2h14m-.5 15.5v-5.3a3.26 3.26 0 0 0-3.26-3.26c-.85 0-1.84.52-2.28 1.3v-1.11h-2.79v8.37h2.79v-4.93c0-.77.62-1.4 1.39-1.4a1.4 1.4 0 0 1 1.4 1.4v4.93h2.75M6.88 8.56a1.68 1.68 0 0 0 1.68-1.68c0-.93-.75-1.69-1.68-1.69a1.69 1.69 0 0 0-1.69 1.69c0 .93.76 1.68 1.69 1.68m1.39 9.94v-8.37H5.5v8.37h2.77z"/></svg>`
+        },
+        {
+          name: "GitHub",
+          url: "https://github.com/kiruthika-v",
+          icon: `<svg width="18" height="18" viewBox="0 0 24 24" fill="currentColor"><path d="M12 2A10 10 0 0 0 2 12c0 4.42 2.87 8.17 6.84 9.5.5.08.66-.23.66-.5v-1.69c-2.77.6-3.36-1.34-3.36-1.34-.46-1.16-1.11-1.47-1.11-1.47-.91-.62.07-.6.07-.6 1 .07 1.53 1.03 1.53 1.03.87 1.52 2.34 1.07 2.91.83.09-.65.35-1.09.63-1.34-2.22-.25-4.55-1.11-4.55-4.92 0-1.11.38-2 1.03-2.71-.1-.25-.45-1.29.1-2.64 0 0 .84-.27 2.75 1.02.79-.22 1.65-.33 2.5-.33.85 0 1.71.11 2.5.33 1.91-1.29 2.75-1.02 2.75-1.02.55 1.35.2 2.39.1 2.64.65.71 1.03 1.6 1.03 2.71 0 3.82-2.34 4.66-4.57 4.91.36.31.69.92.69 1.85V21c0 .27.16.59.67.5C19.14 20.16 22 16.42 22 12A10 10 0 0 0 12 2z"/></svg>`
+        },
+        {
+          name: "Email",
+          url: "mailto:kiruthika56720@gmail.com",
+          icon: `<svg width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><path d="M4 4h16c1.1 0 2 .9 2 2v12c0 1.1-.9 2-2 2H4c-1.1 0-2-.9-2-2V6c0-1.1.9-2 2-2z"/><polyline points="22,6 12,13 2,6"/></svg>`
+        },
+        {
+          name: "WhatsApp",
+          url: "https://wa.me/919876543210",
+          icon: `<svg width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><path d="M21 11.5a8.38 8.38 0 0 1-.9 3.8 8.5 8.5 0 0 1-7.6 4.7 8.38 8.38 0 0 1-3.8-.9L3 21l1.9-5.7a8.38 8.38 0 0 1-.9-3.8 8.5 8.5 0 0 1 4.7-7.6 8.38 8.38 0 0 1 3.8-.9h.5a8.48 8.48 0 0 1 8 8v.5z"/></svg>`
+        }
+      ]
+    };
+
+    /* ========================================================================
+       2. STATE & HELPERS
+       ======================================================================== */
+    const WATCHLIST_KEY = "kiruthika_portfolio_watchlist_v1";
+    let activeCategory = "All";
+    let activeSeasonId = PORTFOLIO_DATA.storySeasons[0].id;
+    let toastTimer = null;
+
+    function getWatchlist() {
+      try {
+        const raw = localStorage.getItem(WATCHLIST_KEY);
+        return raw ? JSON.parse(raw) : [];
+      } catch {
+        return [];
+      }
+    }
+
+    function saveWatchlist(list) {
+      try {
+        localStorage.setItem(WATCHLIST_KEY, JSON.stringify(list));
+      } catch {
+        // Ignore storage errors in restricted environments
+      }
+      updateWatchlistUI();
+    }
+
+    function isInWatchlist(projectId) {
+      return getWatchlist().includes(projectId);
+    }
+
+    function toggleWatchlist(projectId) {
+      const list = getWatchlist();
+      const idx = list.indexOf(projectId);
+      const project = PORTFOLIO_DATA.projects.find((p) => p.id === projectId);
+      if (idx === -1) {
+        list.push(projectId);
+        showToast(`Added "${project ? project.title : "Project"}" to Watchlist`);
+      } else {
+        list.splice(idx, 1);
+        showToast(`Removed "${project ? project.title : "Project"}" from Watchlist`);
+      }
+      saveWatchlist(list);
+      renderProjectRows();
+      renderWatchlistModalItems();
+    }
+
+    function updateWatchlistUI() {
+      const list = getWatchlist();
+      const badge = document.getElementById("watchlistCount");
+      if (badge) badge.textContent = String(list.length);
+
+      const heroBtn = document.getElementById("heroWatchlistBtn");
+      if (heroBtn) {
+        const saved = isInWatchlist(PORTFOLIO_DATA.brand.heroProjectId);
+        heroBtn.classList.toggle("is-saved", saved);
+        heroBtn.querySelector("span").textContent = saved ? "In Watchlist ✓" : "Add to Watchlist";
+      }
+    }
+
+    function showToast(message) {
+      const toast = document.getElementById("toast");
+      if (!toast) return;
+      toast.textContent = message;
+      toast.classList.add("is-visible");
+      clearTimeout(toastTimer);
+      toastTimer = setTimeout(() => toast.classList.remove("is-visible"), 2600);
+    }
+
+    // Fallback SVG artwork if an image fails to load or user is offline
+    function fallbackArtwork(title) {
+      const safe = encodeURIComponent((title || "KV").slice(0, 26));
+      return `data:image/svg+xml;utf8,<svg xmlns='http://www.w3.org/2000/svg' width='800' height='450' viewBox='0 0 800 450'><defs><linearGradient id='g' x1='0' y1='0' x2='1' y2='1'><stop offset='0%' stop-color='%23080B14'/><stop offset='55%' stop-color='%23182235'/><stop offset='100%' stop-color='%233977FF'/></linearGradient></defs><rect width='800' height='450' fill='url(%23g)'/><text x='50%' y='50%' fill='%23FFFFFF' font-family='sans-serif' font-size='28' font-weight='bold' text-anchor='middle' dominant-baseline='middle'>${safe}</text></svg>`;
+    }
+
+    async function shareProject(project) {
+      const shareData = {
+        title: `${project.title} — ${PORTFOLIO_DATA.brand.name}`,
+        text: project.shortDesc,
+        url: window.location.href
+      };
+      if (navigator.share) {
+        try {
+          await navigator.share(shareData);
+          return;
+        } catch {
+          // User cancelled or share failed; fall through to clipboard
+        }
+      }
+      try {
+        await navigator.clipboard.writeText(`${project.title} — ${window.location.href}`);
+        showToast("Project link copied to clipboard!");
+      } catch {
+        showToast("Ready to share: " + project.title);
+      }
+    }
+
+    /* ========================================================================
+       3. RENDERING FUNCTIONS
+       ======================================================================== */
+    function renderCategoryChips() {
+      const container = document.getElementById("categoryChips");
+      container.innerHTML = PORTFOLIO_DATA.categories.map((cat) => `
+        <button
+          type="button"
+          class="filter-chip ${cat === activeCategory ? "active" : ""}"
+          data-category="${cat}"
+          role="tab"
+          aria-selected="${cat === activeCategory}"
+        >${cat}</button>
+      `).join("");
+
+      container.querySelectorAll(".filter-chip").forEach((btn) => {
+        btn.addEventListener("click", () => {
+          activeCategory = btn.dataset.category;
+          renderCategoryChips();
+          renderProjectRows();
+        });
+      });
+    }
+
+    function matchesCategory(project) {
+      if (activeCategory === "All") return true;
+      if (activeCategory === "Featured") return Boolean(project.featured);
+      return project.category === activeCategory;
+    }
+
+    function createProjectCardHTML(project, isRankedRow) {
+      const saved = isInWatchlist(project.id);
+      const tagsHTML = project.tags.map((t) => `<span class="tech-tag">${t}</span>`).join("");
+      const progressHTML = typeof project.progress === "number" ? `
+        <div class="card-progress-wrap">
+          <div class="card-progress-label">
+            <span>Build Progress</span>
+            <span>${project.progress}%</span>
+          </div>
+          <div class="card-progress-bar">
+            <div class="card-progress-fill" style="width:${project.progress}%"></div>
+          </div>
+        </div>
+      ` : "";
+
+      const inner = `
+        <div class="card-thumb-wrap">
+          <img
+            class="card-thumb"
+            src="${project.thumbnail}"
+            alt="${project.title} project thumbnail"
+            loading="lazy"
+            onerror="this.onerror=null;this.src='${fallbackArtwork(project.title)}';"
+          />
+          <div class="card-thumb-gradient"></div>
+          <div class="card-badges">
+            ${project.featured ? '<span class="badge-featured">Featured</span>' : '<span></span>'}
+            <span class="badge-category">${project.category}</span>
+          </div>
+        </div>
+        <div class="card-body">
+          <h3 class="card-title">${project.title}</h3>
+          <p class="card-desc">${project.shortDesc}</p>
+          ${progressHTML}
+          <div class="card-tags">${tagsHTML}</div>
+          <div class="card-actions">
+            <button type="button" class="card-btn card-btn-play" data-action="view" data-id="${project.id}">
+              <svg width="12" height="12" viewBox="0 0 24 24" fill="currentColor"><polygon points="5 3 19 12 5 21 5 3"/></svg>
+              View Project
+            </button>
+            <button type="button" class="card-btn card-btn-icon ${saved ? "is-saved" : ""}" data-action="watchlist" data-id="${project.id}" aria-label="${saved ? "Remove from Watchlist" : "Add to Watchlist"}" title="${saved ? "In Watchlist" : "Add to Watchlist"}">
+              ${saved
+                ? '<svg width="15" height="15" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.5"><polyline points="20 6 9 17 4 12"/></svg>'
+                : '<svg width="15" height="15" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.3"><line x1="12" y1="5" x2="12" y2="19"/><line x1="5" y1="12" x2="19" y2="12"/></svg>'
+              }
+            </button>
+            <button type="button" class="card-btn card-btn-icon" data-action="share" data-id="${project.id}" aria-label="Share ${project.title}" title="Share">
+              <svg width="14" height="14" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2"><circle cx="18" cy="5" r="3"/><circle cx="6" cy="12" r="3"/><circle cx="18" cy="19" r="3"/><line x1="8.59" y1="13.51" x2="15.42" y2="17.49"/><line x1="15.41" y1="6.51" x2="8.59" y2="10.49"/></svg>
+            </button>
+          </div>
+        </div>
+      `;
+
+      if (isRankedRow) {
+        return `
+          <article class="project-card has-rank" data-project-id="${project.id}" tabindex="0">
+            <span class="rank-number-overlay" aria-hidden="true">${project.rank || ""}</span>
+            <div class="project-card-inner">${inner}</div>
+          </article>
+        `;
+      }
+
+      return `<article class="project-card" data-project-id="${project.id}" tabindex="0">${inner}</article>`;
+    }
+
+    function renderProjectRows() {
+      const container = document.getElementById("projectRowsContainer");
+      let anyVisible = false;
+
+      const html = PORTFOLIO_DATA.rows.map((row) => {
+        const items = PORTFOLIO_DATA.projects
+          .filter((p) => p.rows.includes(row.id) && matchesCategory(p))
+          .sort((a, b) => (a.rank || 99) - (b.rank || 99));
+
+        if (items.length === 0) return "";
+        anyVisible = true;
+
+        return `
+          <div class="carousel-row" data-row-id="${row.id}">
+            <div class="row-header">
+              <div>
+                <h2 class="row-title">
+                  ${row.title}
+                  <span class="row-badge">${row.badge}</span>
+                </h2>
+                <p class="row-desc">${row.description}</p>
+              </div>
+              <div class="row-controls">
+                <button type="button" class="carousel-arrow" data-scroll="prev" data-target="track-${row.id}" aria-label="Scroll ${row.title} left">
+                  <svg width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.4"><polyline points="15 18 9 12 15 6"/></svg>
+                </button>
+                <button type="button" class="carousel-arrow" data-scroll="next" data-target="track-${row.id}" aria-label="Scroll ${row.title} right">
+                  <svg width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.4"><polyline points="9 18 15 12 9 6"/></svg>
+                </button>
+              </div>
+            </div>
+            <div class="carousel-track" id="track-${row.id}">
+              ${items.map((p) => createProjectCardHTML(p, Boolean(row.ranked))).join("")}
+            </div>
+          </div>
+        `;
+      }).join("");
+
+      container.innerHTML = anyVisible
+        ? html
+        : `<div class="section-container" style="text-align:center;">
+             <p style="color:var(--text-secondary); margin-bottom:14px;">No projects matched "${activeCategory}".</p>
+             <button type="button" class="btn btn-gradient" onclick="activeCategory='All';renderCategoryChips();renderProjectRows();">Show All Projects</button>
+           </div>`;
+
+      // Carousel arrow scrolling
+      container.querySelectorAll(".carousel-arrow").forEach((arrow) => {
+        arrow.addEventListener("click", () => {
+          const track = document.getElementById(arrow.dataset.target);
+          if (!track) return;
+          const delta = arrow.dataset.scroll === "next" ? 340 : -340;
+          track.scrollBy({ left: delta, behavior: "smooth" });
+        });
+      });
+
+      // Card interactions (event delegation)
+      container.querySelectorAll(".project-card").forEach((card) => {
+        card.addEventListener("click", (e) => {
+          const btn = e.target.closest("button[data-action]");
+          const id = btn ? btn.dataset.id : card.dataset.projectId;
+          const project = PORTFOLIO_DATA.projects.find((p) => p.id === id);
+          if (!project) return;
+
+          if (btn) {
+            e.stopPropagation();
+            if (btn.dataset.action === "view") openProjectModal(project);
+            else if (btn.dataset.action === "watchlist") toggleWatchlist(project.id);
+            else if (btn.dataset.action === "share") shareProject(project);
+            return;
+          }
+          openProjectModal(project);
+        });
+
+        card.addEventListener("keydown", (e) => {
+          if (e.key === "Enter" || e.key === " ") {
+            if (e.target.closest("button")) return;
+            e.preventDefault();
+            const project = PORTFOLIO_DATA.projects.find((p) => p.id === card.dataset.projectId);
+            if (project) openProjectModal(project);
+          }
+        });
+      });
+    }
+
+    function renderSkills() {
+      const grid = document.getElementById("skillsGrid");
+      grid.innerHTML = PORTFOLIO_DATA.skills.map((s) => `
+        <article class="skill-card">
+          <div class="skill-rank" aria-hidden="true">${s.rank}</div>
+          <div class="skill-info">
+            <div class="skill-head">
+              <div class="skill-icon-box" aria-hidden="true">${s.icon}</div>
+              <h3 class="skill-name">${s.name}</h3>
+            </div>
+            <p class="skill-desc">${s.desc}</p>
+            <div class="skill-meter-meta">
+              <span>${s.levelLabel}</span>
+              <span>${s.proficiency}%</span>
+            </div>
+            <div class="skill-meter" role="progressbar" aria-valuenow="${s.proficiency}" aria-valuemin="0" aria-valuemax="100" aria-label="${s.name} proficiency">
+              <div class="skill-meter-fill" data-width="${s.proficiency}%"></div>
+            </div>
+          </div>
+        </article>
+      `).join("");
+    }
+
+    function renderStory() {
+      const tabsEl = document.getElementById("seasonTabs");
+      const bannerEl = document.getElementById("seasonBanner");
+      const gridEl = document.getElementById("episodesGrid");
+
+      const currentSeason = PORTFOLIO_DATA.storySeasons.find((s) => s.id === activeSeasonId) || PORTFOLIO_DATA.storySeasons[0];
+
+      tabsEl.innerHTML = PORTFOLIO_DATA.storySeasons.map((s) => `
+        <button type="button" class="season-tab ${s.id === currentSeason.id ? "active" : ""}" data-season="${s.id}" role="tab" aria-selected="${s.id === currentSeason.id}">
+          ${s.label}
+        </button>
+      `).join("");
+
+      tabsEl.querySelectorAll(".season-tab").forEach((btn) => {
+        btn.addEventListener("click", () => {
+          activeSeasonId = btn.dataset.season;
+          renderStory();
+        });
+      });
+
+      bannerEl.innerHTML = `
+        <div>
+          <h3>${currentSeason.title}</h3>
+          <p>${currentSeason.subtitle}</p>
+        </div>
+        <span class="row-badge">${currentSeason.episodes.length} Episodes</span>
+      `;
+
+      gridEl.innerHTML = currentSeason.episodes.map((ep, index) => `
+        <article class="episode-card" data-ep-index="${index}" tabindex="0">
+          <div class="episode-thumb-wrap">
+            <img
+              class="episode-thumb"
+              src="${ep.thumbnail}"
+              alt="${ep.title} episode thumbnail"
+              loading="lazy"
+              onerror="this.onerror=null;this.src='${fallbackArtwork(ep.title)}';"
+            />
+            <div class="episode-play-badge">
+              <div class="episode-play-circle">
+                <svg width="18" height="18" viewBox="0 0 24 24" fill="currentColor"><polygon points="6 4 20 12 6 20 6 4"/></svg>
+              </div>
+            </div>
+          </div>
+          <div class="episode-meta">
+            <span class="episode-code">${ep.code} • ${ep.duration}</span>
+            <h4 class="episode-title">${ep.title}</h4>
+            <p class="episode-summary">${ep.summary}</p>
+          </div>
+        </article>
+      `).join("");
+
+      gridEl.querySelectorAll(".episode-card").forEach((card) => {
+        const openEp = () => {
+          const ep = currentSeason.episodes[Number(card.dataset.epIndex)];
+          if (ep) openEpisodeModal(currentSeason, ep);
+        };
+        card.addEventListener("click", openEp);
+        card.addEventListener("keydown", (e) => {
+          if (e.key === "Enter" || e.key === " ") {
+            e.preventDefault();
+            openEp();
+          }
+        });
+      });
+    }
+
+    function renderExperience() {
+      const timeline = document.getElementById("experienceTimeline");
+      timeline.innerHTML = PORTFOLIO_DATA.experience.map((item) => `
+        <article class="timeline-item">
+          <span class="timeline-dot" aria-hidden="true"></span>
+          <div class="timeline-top">
+            <span class="timeline-type">${item.type}</span>
+            <span class="timeline-period">${item.period}</span>
+          </div>
+          <h3 class="timeline-title">${item.title}</h3>
+          <div class="timeline-org">${item.org}</div>
+          <p class="timeline-desc">${item.desc}</p>
+        </article>
+      `).join("");
+    }
+
+    function renderTestimonials() {
+      const grid = document.getElementById("testimonialsGrid");
+      grid.innerHTML = PORTFOLIO_DATA.testimonials.map((t) => `
+        <article class="testimonial-card">
+          <div class="testimonial-head">
+            <div class="reviewer-avatar">${t.initials}</div>
+            <div>
+              <div class="reviewer-name">${t.name}</div>
+              <div class="reviewer-project">${t.project}</div>
+            </div>
+          </div>
+          <div class="rating-stars" aria-label="${t.rating} out of 5 stars">${"★".repeat(t.rating)}</div>
+          <p class="testimonial-quote">"${t.quote}"</p>
+        </article>
+      `).join("");
+    }
+
+    function renderSocials() {
+      const row = document.getElementById("socialRow");
+      row.innerHTML = PORTFOLIO_DATA.socialLinks.map((s) => `
+        <a href="${s.url}" target="_blank" rel="noopener noreferrer" class="social-circle" aria-label="${s.name}" title="${s.name}">
+          ${s.icon}
+        </a>
+      `).join("");
+    }
+
+    /* ========================================================================
+       4. MODALS (Project, Episode, Search, Watchlist, Collaborate)
+       ======================================================================== */
+    function openModal(modalId) {
+      const modal = document.getElementById(modalId);
+      if (!modal) return;
+      modal.classList.add("is-open");
+      document.body.style.overflow = "hidden";
+    }
+
+    function closeAllModals() {
+      document.querySelectorAll(".modal-backdrop.is-open").forEach((m) => m.classList.remove("is-open"));
+      document.body.style.overflow = "";
+    }
+
+    function openProjectModal(project) {
+      const saved = isInWatchlist(project.id);
+      const content = document.getElementById("projectModalContent");
+      content.innerHTML = `
+        <div class="modal-hero">
+          <img src="${project.thumbnail}" alt="${project.title} banner" onerror="this.onerror=null;this.src='${fallbackArtwork(project.title)}';" />
+          <div class="modal-hero-overlay"></div>
+          <div class="modal-hero-title">
+            <div style="display:flex; gap:8px; margin-bottom:8px; flex-wrap:wrap;">
+              ${project.featured ? '<span class="badge-featured">Featured</span>' : ""}
+              <span class="badge-category">${project.category}</span>
+            </div>
+            <h2 id="modalProjectTitle" style="font-size:clamp(1.4rem,3vw,2rem);">${project.title}</h2>
+          </div>
+        </div>
+        <div class="modal-body">
+          <p style="color:#E2E8F0; font-size:0.98rem; margin-bottom:16px;">${project.shortDesc}</p>
+
+          <div style="display:flex; flex-wrap:wrap; gap:10px; margin-bottom:20px;">
+            <a href="${project.demo}" target="_blank" rel="noopener noreferrer" class="btn btn-primary">Live Demo</a>
+            <a href="${project.github}" target="_blank" rel="noopener noreferrer" class="btn btn-glass">GitHub Repo</a>
+            <button type="button" id="modalWatchlistBtn" class="btn btn-glass ${saved ? "is-saved" : ""}">
+              ${saved ? "✓ In Watchlist" : "+ Add to Watchlist"}
+            </button>
+          </div>
+
+          <div class="card-tags" style="margin-bottom:18px;">
+            ${project.tags.map((t) => `<span class="tech-tag">${t}</span>`).join("")}
+          </div>
+
+          <div class="modal-grid-2">
+            <div class="modal-info-box">
+              <h4>Problem Statement</h4>
+              <p>${project.problem}</p>
+            </div>
+            <div class="modal-info-box">
+              <h4>Engineering Solution</h4>
+              <p>${project.solution}</p>
+            </div>
+            <div class="modal-info-box">
+              <h4>Key Features</h4>
+              <ul>${project.features.map((f) => `<li>${f}</li>`).join("")}</ul>
+            </div>
+            <div class="modal-info-box">
+              <h4>Results &amp; Impact</h4>
+              <p>${project.results}</p>
+            </div>
+          </div>
+
+          ${project.screenshots && project.screenshots.length ? `
+            <h4 style="font-size:0.86rem; text-transform:uppercase; letter-spacing:0.08em; color:var(--accent-blue); margin-top:12px;">Screenshots</h4>
+            <div class="modal-screenshots">
+              ${project.screenshots.map((src, i) => `
+                <img src="${src}" alt="${project.title} screenshot ${i + 1}" loading="lazy" onerror="this.onerror=null;this.src='${fallbackArtwork(project.title)}';" />
+              `).join("")}
+            </div>
+          ` : ""}
+        </div>
+      `;
+
+      document.getElementById("modalWatchlistBtn").addEventListener("click", () => {
+        toggleWatchlist(project.id);
+        openProjectModal(project);
+      });
+
+      openModal("projectModal");
+    }
+
+    function openEpisodeModal(season, ep) {
+      const content = document.getElementById("projectModalContent");
+      content.innerHTML = `
+        <div class="modal-hero">
+          <img src="${ep.thumbnail}" alt="${ep.title}" onerror="this.onerror=null;this.src='${fallbackArtwork(ep.title)}';" />
+          <div class="modal-hero-overlay"></div>
+          <div class="modal-hero-title">
+            <span class="badge-category" style="margin-bottom:8px; display:inline-block;">${season.label} • ${ep.code}</span>
+            <h2 id="modalProjectTitle" style="font-size:clamp(1.4rem,3vw,2rem);">${ep.title}</h2>
+          </div>
+        </div>
+        <div class="modal-body">
+          <p style="color:#93C5FD; font-weight:600; font-size:0.88rem; margin-bottom:10px;">${season.title}</p>
+          <p style="color:#E2E8F0; font-size:1rem; line-height:1.7; margin-bottom:14px;">${ep.fullStory}</p>
+          <p style="color:var(--text-secondary); font-size:0.9rem;">${ep.summary}</p>
+        </div>
+      `;
+      openModal("projectModal");
+    }
+
+    function renderSearchResults(query) {
+      const resultsEl = document.getElementById("searchResults");
+      const q = query.trim().toLowerCase();
+
+      const matchedProjects = PORTFOLIO_DATA.projects.filter((p) =>
+        !q || p.title.toLowerCase().includes(q) || p.shortDesc.toLowerCase().includes(q) || p.tags.some((t) => t.toLowerCase().includes(q))
+      );
+
+      const matchedSkills = PORTFOLIO_DATA.skills.filter((s) =>
+        !q || s.name.toLowerCase().includes(q) || s.desc.toLowerCase().includes(q)
+      );
+
+      if (!matchedProjects.length && !matchedSkills.length) {
+        resultsEl.innerHTML = `<p style="color:var(--text-secondary); font-size:0.9rem;">No matches found for "${query}".</p>`;
+        return;
+      }
+
+      resultsEl.innerHTML = [
+        ...matchedProjects.slice(0, 6).map((p) => `
+          <div class="search-result-item" data-search-project="${p.id}" tabindex="0">
+            <div>
+              <div style="font-weight:700;">${p.title}</div>
+              <div style="font-size:0.8rem; color:var(--text-secondary);">${p.category} • ${p.tags.join(", ")}</div>
+            </div>
+            <span class="badge-category">Project</span>
+          </div>
+        `),
+        ...matchedSkills.slice(0, 4).map((s) => `
+          <div class="search-result-item" data-search-skill="true" tabindex="0">
+            <div>
+              <div style="font-weight:700;">#${s.rank} ${s.name}</div>
+              <div style="font-size:0.8rem; color:var(--text-secondary);">${s.desc}</div>
+            </div>
+            <span class="badge-category">Skill</span>
+          </div>
+        `)
+      ].join("");
+
+      resultsEl.querySelectorAll("[data-search-project]").forEach((el) => {
+        el.addEventListener("click", () => {
+          const p = PORTFOLIO_DATA.projects.find((x) => x.id === el.dataset.searchProject);
+          closeAllModals();
+          if (p) openProjectModal(p);
+        });
+      });
+
+      resultsEl.querySelectorAll("[data-search-skill]").forEach((el) => {
+        el.addEventListener("click", () => {
+          closeAllModals();
+          document.getElementById("skills").scrollIntoView({ behavior: "smooth" });
+        });
+      });
+    }
+
+    function renderWatchlistModalItems() {
+      const container = document.getElementById("watchlistItems");
+      if (!container) return;
+      const ids = getWatchlist();
+      const items = ids.map((id) => PORTFOLIO_DATA.projects.find((p) => p.id === id)).filter(Boolean);
+
+      if (!items.length) {
+        container.innerHTML = `<p style="color:var(--text-secondary); font-size:0.9rem;">Your Watchlist is empty. Click "+" on any project card to save it here.</p>`;
+        return;
+      }
+
+      container.innerHTML = items.map((p) => `
+        <div class="search-result-item">
+          <div style="cursor:pointer; flex:1;" data-wl-open="${p.id}">
+            <div style="font-weight:700;">${p.title}</div>
+            <div style="font-size:0.8rem; color:var(--text-secondary);">${p.category} • ${p.tags.join(", ")}</div>
+          </div>
+          <button type="button" class="btn btn-glass" style="padding:6px 12px; font-size:0.78rem;" data-wl-remove="${p.id}">Remove</button>
+        </div>
+      `).join("");
+
+      container.querySelectorAll("[data-wl-open]").forEach((el) => {
+        el.addEventListener("click", () => {
+          const p = PORTFOLIO_DATA.projects.find((x) => x.id === el.dataset.wlOpen);
+          closeAllModals();
+          if (p) openProjectModal(p);
+        });
+      });
+
+      container.querySelectorAll("[data-wl-remove]").forEach((btn) => {
+        btn.addEventListener("click", () => toggleWatchlist(btn.dataset.wlRemove));
+      });
+    }
+
+    /* ========================================================================
+       5. SCROLL EFFECTS, OBSERVERS & INITIALIZATION
+       ======================================================================== */
+    function initObservers() {
+      // Reveal sections & animate skill bars
+      const revealObserver = new IntersectionObserver((entries) => {
+        entries.forEach((entry) => {
+          if (entry.isIntersecting) {
+            entry.target.classList.add("is-visible");
+            entry.target.querySelectorAll(".skill-meter-fill").forEach((bar) => {
+              bar.style.width = bar.dataset.width;
+            });
+          }
+        });
+      }, { threshold: 0.14 });
+
+      document.querySelectorAll(".reveal").forEach((el) => revealObserver.observe(el));
+
+      // Active navigation highlighting
+      const sections = ["home", "projects", "skills", "experience", "story", "reviews", "contact"];
+      const navObserver = new IntersectionObserver((entries) => {
+        entries.forEach((entry) => {
+          if (entry.isIntersecting) {
+            const id = entry.target.id;
+            document.querySelectorAll(".sidebar-link, .mobile-nav-link").forEach((link) => {
+              link.classList.toggle("active", link.dataset.section === id);
+            });
+          }
+        });
+      }, { rootMargin: "-40% 0px -50% 0px" });
+
+      sections.forEach((id) => {
+        const el = document.getElementById(id);
+        if (el) navObserver.observe(el);
+      });
+    }
+
+    function initApp() {
+      // Intro splash auto-dismiss
+      const splash = document.getElementById("splashScreen");
+      const dismissSplash = () => splash.classList.add("is-hidden");
+      setTimeout(dismissSplash, 2000);
+      document.getElementById("skipSplashBtn").addEventListener("click", dismissSplash);
+
+      // Navbar scroll darkening
+      const topNavbar = document.getElementById("topNavbar");
+      window.addEventListener("scroll", () => {
+        topNavbar.classList.toggle("scrolled", window.scrollY > 36);
+      }, { passive: true });
+
+      // Hero Watchlist button
+      document.getElementById("heroWatchlistBtn").addEventListener("click", () => {
+        toggleWatchlist(PORTFOLIO_DATA.brand.heroProjectId);
+      });
+
+      // Modal triggers
+      document.getElementById("openSearchBtn").addEventListener("click", () => {
+        renderSearchResults("");
+        openModal("searchModal");
+        setTimeout(() => document.getElementById("searchInput").focus(), 60);
+      });
+
+      document.getElementById("searchInput").addEventListener("input", (e) => {
+        renderSearchResults(e.target.value);
+      });
+
+      document.getElementById("openWatchlistBtn").addEventListener("click", () => {
+        renderWatchlistModalItems();
+        openModal("watchlistModal");
+      });
+
+      document.getElementById("openCollaborateBtn").addEventListener("click", () => {
+        openModal("collaborateModal");
+      });
+
+      document.getElementById("collaborateForm").addEventListener("submit", (e) => {
+        e.preventDefault();
+        const name = document.getElementById("collabName").value.trim();
+        const subject = document.getElementById("collabSubject").value.trim();
+        const msg = document.getElementById("collabMessage").value.trim();
+        const mailto = `mailto:${PORTFOLIO_DATA.brand.email}?subject=${encodeURIComponent(`[Portfolio] ${subject} — from ${name}`)}&body=${encodeURIComponent(msg)}`;
+        window.location.href = mailto;
+        closeAllModals();
+        showToast("Opening your email client...");
+      });
+
+      // Modal close listeners
+      document.querySelectorAll("[data-close-modal]").forEach((btn) => {
+        btn.addEventListener("click", closeAllModals);
+      });
+      document.querySelectorAll(".modal-backdrop").forEach((backdrop) => {
+        backdrop.addEventListener("click", (e) => {
+          if (e.target === backdrop) closeAllModals();
+        });
+      });
+      document.addEventListener("keydown", (e) => {
+        if (e.key === "Escape") closeAllModals();
+      });
+
+      // Render all dynamic sections
+      renderCategoryChips();
+      renderProjectRows();
+      renderSkills();
+      renderStory();
+      renderExperience();
+      renderTestimonials();
+      renderSocials();
+      updateWatchlistUI();
+      initObservers();
+    }
+
+    document.addEventListener("DOMContentLoaded", initApp);
+  </script>
+</body>
+</html>
